@@ -23,7 +23,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Demo notes are up to date
         run: python3 -B scripts/construire_demo.py --verifier
       - uses: actions/configure-pages@v5

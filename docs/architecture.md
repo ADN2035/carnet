@@ -81,7 +81,7 @@ Contenu en Markdown…
 
 ## Tests
 
-`python3 -B -m unittest discover -s tests -v`: file format, API and safeguards (Host, JSON, served files), imports (Evernote, Markdown folder, drop box), Gemini export exclusions, demo notes (packed file up to date, every `[[link]]` resolves). GitHub Actions runs them on macOS and Linux with Python 3.9 and 3.13, and checks the JavaScript syntax.
+`python3 -B -m unittest discover -s tests -v`: file format, API and safeguards (Host, JSON, served files), imports (Evernote, Markdown folder, drop box), Gemini export exclusions, demo notes (packed file up to date, every `[[link]]` resolves). GitHub Actions runs them on macOS and Linux with Python 3.10 and 3.13, and checks the JavaScript syntax.
 
 The Markdown round trip is checked in the browser: open the app on a copy of your notes and run, in the console, a loop over `/api/contenus` comparing `Markdown.depuisDom(Markdown.rendre(text))` with `text`.
 

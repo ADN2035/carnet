@@ -119,7 +119,7 @@ flowchart LR
 python3 -B -m unittest discover -s tests -v
 ```
 
-22 tests cover the file format, the API and its safeguards, the Evernote, Markdown-folder and drop-box imports, the Gemini export exclusions and the demo notes. They run on every push (GitHub Actions, macOS and Linux, Python 3.9 and 3.13).
+22 tests cover the file format, the API and its safeguards, the Evernote, Markdown-folder and drop-box imports, the Gemini export exclusions and the demo notes. They run on every push (GitHub Actions, macOS and Linux, Python 3.10 and 3.13; Python 3.9, the one shipped with macOS, is tested locally).
 
 ## Project layout
 
