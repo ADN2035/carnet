@@ -1,0 +1,9 @@
+# Your notes never go into this repository.
+/notes/
+notes_*/
+
+__pycache__/
+*.pyc
+.DS_Store
+.tmp-*
+.claude/settings.local.json

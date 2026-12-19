@@ -1,0 +1,109 @@
+# Carnet
+
+Carnet de notes personnelles « une feuille, une idée » : chaque note est un **fichier Markdown** dans `notes/` (un dossier par carnet), l'application web n'est qu'une interface pour les lire, les écrire et les relier. Objectif : un « second cerveau » où l'utilisateur retrouve tout, et que ses assistants IA consultent pour connaître son contexte, ses productions et sa manière d'écrire.
+
+Le code et l'interface sont en français (noms de variables, de fonctions, de classes CSS, commentaires). La documentation pour le public (`README.md`, `docs/`) est en anglais.
+
+## Utiliser les notes comme contexte (pour Claude)
+
+- **Chercher** : Grep dans `notes/`, sans tenir compte de la casse, en essayant les variantes avec et sans accents (`idée` / `idee`). Filtrer par l'en-tête : `^carnet: Travail`, `^tags: .*formation`, `^source: evernote`.
+- **Liens** : `[[Titre]]` relie à la note qui porte ce titre (comme Obsidian). Rétroliens d'une note : chercher `\[\[Son titre` dans `notes/`. Suivre les liens donne le contexte d'une idée.
+- **Piles** : les carnets sont regroupés en piles dans `notes/_piles.json` : le domaine dont relève un carnet.
+- **Ignorer** `notes/.git/`, `notes/.conflits/`, `notes/.corbeille/`, `notes/_pieces-jointes/`, sauf demande. Ne jamais lire ni citer le carnet **Privé** sans demande explicite.
+- **Rédiger pour l'utilisateur** : lire d'abord quelques-unes de ses notes sur le sujet pour reprendre son style et ses idées ; dire quelles notes ont servi (titre et chemin). Relier les notes existantes avec `[[ ]]` plutôt que recopier.
+- **Ne pas modifier ni supprimer** de notes sans que l'utilisateur le demande. Ne jamais les envoyer à un service extérieur.
+- Une note créée à la main apparaît dans l'app sans redémarrer. Un fichier sans en-tête est accepté : titre = premier `# Titre` ou nom du fichier, carnet = dossier.
+- `notes/` n'est **jamais** dans ce dépôt (`.gitignore`). Les notes d'exemple sont dans `demo/notes/` (toutes inventées).
+
+## Format d'une note
+
+```markdown
+---
+id: 3fa9c2d1
+titre: Idées pour l'atelier
+carnet: Travail
+tags: atelier, formation
+cree: 2021-03-14T10:22:00Z
+modifie: 2023-01-05T08:00:00Z
+source: evernote
+url: https://exemple.org/article
+---
+
+Contenu en Markdown…
+```
+
+- Une seule ligne par clé ; `tags` séparés par des virgules ; dates ISO 8601 UTC. `source`, `url`, `auteur` facultatifs ; toute autre clé est conservée. `epingle: oui` (raccourcis), `supprime: <date>` (corbeille).
+- Nom du fichier : `<titre-en-slug>-<id>.md` ; il change au renommage, l'`id` jamais. Notes sans carnet à la racine de `notes/`.
+- Liens : `[[Titre]]`, `[[Titre|texte]]`, `[[Titre#Section]]` ; `![[Titre]]` seul sur sa ligne intègre la note. Titres comparés sans majuscules ; à titre égal, la plus récente gagne. Rien n'est cherché dans le code.
+- Carnets particuliers : **Modèles** (`{{date}}`, `{{date-longue}}`, `{{heure}}`, `{{titre}}`), **Journal** (notes du jour `AAAA-MM-JJ`), **Privé** (jamais exporté pour Gemini, jamais de question tirée sur l'accueil).
+- Piles : `{ "piles": [ { "nom": "Recherche", "carnets": ["Lectures", "Idées"] } ] }`, dans l'ordre d'affichage ; un carnet absent est « hors pile ».
+
+## Fichiers
+
+| Fichier | Rôle |
+|---|---|
+| `serveur.py` | Serveur local (`127.0.0.1:8765`) : sert `app/` et l'API JSON, classe `Index` (notes en mémoire, relues si le fichier change) |
+| `stockage.py` | Format des notes sur disque (seul endroit qui le connaît), partagé par le serveur, les imports et l'export |
+| `app/index.html` | Structure, icônes SVG (`<symbol>`), volets, page, graphe, panneau ⓘ, barres flottantes, `<dialog>` (palette, ouverture en ligne…) |
+| `app/style.css` | Apparence : variables des deux thèmes (`:root`, `[data-theme="sombre"]`, `prefers-color-scheme`) |
+| `app/app.js` | Interface : thème, volets, accueil, palette ⌘K, liste, note, sauvegarde, carnets, corbeille, recherche, graphe, les dix détails, version en ligne |
+| `app/editeur.js` | Éditeur visuel `Editeur` (`contenteditable`), barre flottante, « + » des blocs, listes, collage, pièces jointes, dictée, encre fraîche |
+| `app/markdown.js` | `Markdown.rendre()` (Markdown → DOM) et `Markdown.depuisDom()` (DOM → Markdown), sans perte |
+| `app/liens.js` | `Liens` : liens, rétroliens, mentions, apparentées (TF-IDF), `proches()` (marge qui murmure), données du graphe |
+| `app/graphe.js` | `Graphe` : graphe de forces sur `<canvas>` |
+| `app/depot-github.js` | Version en ligne : `DepotGithub`, portage de `Index` et `stockage.py` sur l'API GitHub ; mode démo (faux GitHub nourri par `demo.json`) |
+| `app/demo.json` | Notes d'exemple empaquetées (générées par `scripts/construire_demo.py` depuis `demo/notes/`) |
+| `import_evernote.py` | Import des `.enex` (ENML → Markdown, pièces jointes, sans doublon) |
+| `importer_markdown.py` | Import d'un dossier `.md` / `.txt` (Obsidian, Notion, Bear…), copié sans toucher aux originaux |
+| `importer_depot.py` | Boîte de dépôt Google Drive « Carnet - à importer » (les fichiers importés vont dans `_importés/`) |
+| `export_gemini.py` | Copie pour Gemini dans « Mon Drive/Carnet pour Gemini », sans « Privé » ni identifiants |
+| `mcp_notes.py` | Serveur MCP « carnet », lecture seule (JSON-RPC 2.0 sur stdio, réutilise `Index`) |
+| `scripts/` | `installer-mac.sh` (agents launchd), `synchro.sh` (chaque minute : dépôt, git, export), `Carnet.command`, `construire_demo.py` |
+| `tests/` | Tests `unittest` (bibliothèque standard) |
+
+## Architecture
+
+**Serveur** : `ThreadingHTTPServer`. Toutes les écritures passent par `Index.enregistrer()` (écriture atomique, puis renommage ou déplacement). Recherche : tous les mots présents, poids 10 pour le titre, 1000 résultats au plus. Un carnet = un dossier ; renommer un carnet réécrit l'en-tête `carnet:` de ses notes sans changer leur date. **macOS ignore les majuscules et la forme des accents dans les noms de fichiers** : comparer avec `os.path.samefile`, noms de carnets en NFC et `casefold`.
+
+**API JSON** : `GET /api/notes`, `GET|PUT|DELETE /api/notes/<id>`, `POST /api/notes`, `GET /api/contenus`, `GET /api/recherche?q=…&titres=1`, `GET|POST /api/carnets`, `PUT|DELETE /api/carnets/<nom>`, `PUT /api/piles`, `GET /api/corbeille[/<id>]`, `POST /api/corbeille/<id>/restaurer`, `POST /api/pieces-jointes` (corps brut, nom dans `X-Nom-Fichier`). `modifie` n'est mis à jour que pour le titre, le contenu ou les tags.
+
+**Interface** : références DOM dans l'objet `el` ; listes reconstruites avec `replaceChildren()` ; `modifications()` n'envoie que ce qui a changé, les sauvegardes passent une par une dans `fileSauvegarde`. Préférences de l'appareil dans `localStorage` (`carnet-theme`, `carnet-prenom`, `carnet-volets`, `carnet-positions`, `carnet-ouvertures`…), jamais dans les notes.
+
+**En ligne** : `EN_LIGNE` est vrai hors de `localhost` (ou avec `?demo` / `?api=`). À la première ouverture, `choisirOuverture()` propose la démo ou un dépôt GitHub privé (`pseudo/nom`, dans `localStorage` `carnet-depot`) et sa clé fine-grained (dans IndexedDB `carnet`). La démo a sa propre base (`carnet-demo`) : rien n'y est envoyé, « Quitter la démo » l'efface. Écritures : appliquées en mémoire, gardées dans IndexedDB, envoyées 3 s plus tard en un commit ; conflit → l'autre version dans `.conflits/<date>/`.
+
+**Dix détails** (encre fraîche, ∴ qui pense, marge qui murmure, patine, « vous étiez ici », interface qui se retire, vos propres questions, du crayon à l'encre, fil du raisonnement, corbeille qui pardonne) : voir `docs/architecture.md`.
+
+## Règles à garder
+
+- **Ouvrir une note ne la réécrit jamais.** Rendre puis relire chaque note doit redonner exactement le même texte, et une deuxième relecture ne plus rien changer. Toute modification de `markdown.js` doit le préserver (forme d'origine gardée dans des attributs `data-` : puces, numéros, retraits, lignes vides, séparateurs).
+- **Mêmes règles à deux endroits** : `serveur.py` + `stockage.py` ⇄ `depot-github.js` (format, API, carnets, corbeille) ; `liens.js` ⇄ `export_gemini.py` (résolution des liens, rétroliens, TF-IDF). Modifier l'un, reporter dans l'autre, comparer les sorties.
+- **Rien n'est effacé définitivement** (corbeille) ; **rien n'est relié tout seul** (les boutons « Relier » n'agissent que sur un clic, et seulement sur la ligne concernée).
+- Après une modification de `demo/notes/`, relancer `python3 scripts/construire_demo.py`.
+
+## Conventions
+
+- **Noms en français** ; mots-clés et API du langage en anglais.
+- **Python : bibliothèque standard uniquement**, Python 3.9 au minimum. **JavaScript sans bibliothèque ni framework.**
+- **Sécurité** :
+  - contenu des notes toujours inséré avec `textContent`, jamais `innerHTML` (seule exception : `insertHTML` dans `editeur.js`, sur des éléments construits par nous) ;
+  - liens acceptés : `http(s)`, `mailto`, pièces jointes ; images : `http(s)` et pièces jointes ;
+  - le serveur refuse un `Host` non local et les écritures qui ne sont pas en `application/json` ; aucun chemin ne peut sortir de `notes/` ; pièces jointes servies avec une CSP `sandbox` ;
+  - CSP de la page : nos fichiers et `api.github.com` seulement. **Ne jamais ajouter de script, police ou service extérieur** ;
+  - dictée : jamais dans un navigateur qui enverrait la voix à un tiers (Safari seulement).
+- **Accessibilité** : clavier partout, boutons étiquetés, `<dialog>` natifs, transitions coupées si le système demande moins d'animations.
+- **Dates** affichées avec `Intl.DateTimeFormat('fr-FR')`, stockées en ISO UTC.
+
+## Commandes
+
+```bash
+python3 serveur.py                         # http://localhost:8765, notes dans notes/
+python3 serveur.py --port 8766 --dossier demo/notes   # essayer sur les notes d'exemple (ou une copie)
+python3 -B -m unittest discover -s tests -v           # tests
+python3 scripts/construire_demo.py         # reconstruit app/demo.json
+python3 import_evernote.py <fichier.enex> --essai     # import Evernote sans rien écrire
+python3 importer_markdown.py <dossier> --essai        # import d'un dossier Markdown sans rien écrire
+python3 export_gemini.py --essai           # ce que l'export pour Gemini écrirait
+./scripts/installer-mac.sh [--synchro]     # démarrage automatique sur Mac
+```
+
+**Tester sans toucher aux vraies notes** : un second serveur sur une copie (`--dossier <copie>`). Version en ligne : `http://localhost:8765/?demo` (démo) ou `?api=/<préfixe>` (faux GitHub local).

@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "carnet",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-B", "serveur.py", "--port", "8765"],
+      "port": 8765
+    },
+    {
+      "name": "carnet-demo",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-B", "serveur.py", "--port", "8766", "--dossier", "demo/notes"],
+      "port": 8766
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "name": "Carnet",
+  "short_name": "Carnet",
+  "lang": "fr",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#4f46e5",
+  "icons": [{ "src": "icone.png", "sizes": "512x512", "type": "image/png" }]
+}

@@ -1,0 +1,37 @@
+"""Les notes d'exemple de la démo : à jour, lisibles, et leurs liens mènent quelque part."""
+
+import json
+import re
+import unittest
+
+from aide import PROJET, lancer
+import stockage
+
+DEMO = PROJET / "demo" / "notes"
+
+
+class Demo(unittest.TestCase):
+    def test_demo_json_a_jour(self):
+        code, _, erreurs = lancer("scripts/construire_demo.py", "--verifier")
+        self.assertEqual(code, 0, erreurs)
+
+    def test_liens_valables(self):
+        titres = {}
+        for chemin in stockage.parcourir(DEMO):
+            meta, contenu = stockage.lire_note(DEMO, chemin)
+            titres[meta["titre"].casefold()] = contenu
+        self.assertGreaterEqual(len(titres), 15)
+        for contenu in titres.values():
+            for cible in re.findall(r"!?\[\[([^\]|#]+)", contenu):
+                self.assertIn(cible.strip().casefold(), titres, f"lien vers une note absente : {cible}")
+
+    def test_piles_connues(self):
+        piles = json.loads((DEMO / "_piles.json").read_text(encoding="utf-8"))["piles"]
+        carnets = {d.name for d in DEMO.iterdir() if d.is_dir()}
+        for pile in piles:
+            for carnet in pile["carnets"]:
+                self.assertIn(carnet, carnets)
+
+
+if __name__ == "__main__":
+    unittest.main()
