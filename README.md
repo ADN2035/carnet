@@ -1,19 +1,34 @@
 # ∴ Carnet
 
-**A creative research notebook that links your ideas.** Local-first, plain Markdown files, readable by your AI assistants, with no account, no server in the cloud and nothing to install beyond Python.
+## Speak. It's written, linked, and your AI knows it.
 
-![Carnet: the home page, a greeting and a blank page](docs/captures/accueil.jpg)
+**Carnet is a voice-first research notebook.** Tap the microphone on your phone and think out loud while you walk. Your words become a note, the note links itself to what you already wrote, and your AI assistants (Claude, Gemini) can read it right away. All of it in plain Markdown files that you own: no account, no cloud you didn't choose, nothing to install beyond Python.
+
+<p align="center">
+  <img src="docs/captures/voix-telephone.jpg" alt="Carnet on a phone: a greeting and a large microphone button, « Parlez, j'écris »" width="280">
+</p>
 
 **[Try the demo →](https://adn2035.github.io/carnet/?demo)** (sample notes, kept in your browser, nothing is sent anywhere)
 
-> 🇫🇷 **En français** : Carnet est un carnet de notes pour chercheurs et créatifs. Vos notes sont des fichiers Markdown sur votre ordinateur ; l'app les relie entre elles (liens `[[ ]]`, rétroliens, graphe, notes apparentées), les retrouve en un instant, et les rend lisibles par Claude et Gemini. On y importe son Evernote, son coffre Obsidian ou son export Notion ; on l'ouvre aussi sur son téléphone. L'interface est en français. [Résumé complet en français ↓](#en-français)
+> 🇫🇷 **En français** : *Parlez. C'est écrit, relié, et votre IA le sait.* Carnet est un carnet de notes qui commence par la voix : sur le téléphone, un toucher sur le micro, vous parlez en marchant, et la note s'écrit. Elle se relie à vos autres notes (liens `[[ ]]`, rétroliens, graphe), et Claude ou Gemini peuvent la lire aussitôt. Vos notes restent des fichiers Markdown à vous. [Résumé complet en français ↓](#en-français)
 
 ---
+
+## Three steps, one gesture
+
+| 1. Speak | 2. It's written and linked | 3. Your AI knows it |
+|---|---|---|
+| The home page is a greeting and one large microphone: **« Parlez, j'écris. »** One tap creates a dated note and starts dictation. Walking, driving, cooking: the idea is caught before it fades. | The words land in a Markdown file, in your notebook. While you speak or type, the margin whispers the older notes that echo this one, and `[[links]]`, backlinks and the graph connect it to the rest of your thinking. | The notes are the database. Claude reads them through a local, read-only MCP server; Gemini and NotebookLM through an automatic copy in Google Drive. Ask *"what did I say about this last week?"* and the answer cites your own notes. |
+
+**How the voice works, and why it stays private.**
+- **On the phone** (Android or iPhone), the microphone opens the note and the keyboard: you tap the keyboard's own dictation key (Gboard, Samsung Keyboard, the iPhone keyboard) and speak. A web page cannot switch the keyboard microphone on by itself, and Carnet does not stream your voice to a third-party speech service.
+- **On the Mac, in Safari**, dictation is built in: provisional words appear in grey pencil at the caret, then turn to ink once recognised. It uses Apple's speech recognition; in browsers that would send your voice to a third party, the in-app dictation is not offered.
 
 ## Why
 
 Most note apps keep your thinking in their database. Carnet keeps it in **files you own** (one Markdown file per note, one folder per notebook) and adds what a researcher actually needs on top:
 
+- **Capture by voice first.** The microphone is the first thing you see; typing is the alternative, not the other way round.
 - **Find anything, instantly.** Full-text search that ignores accents and case, a ⌘K palette to open a note or run a command.
 - **Link ideas like Obsidian.** `[[Wiki links]]`, backlinks, unlinked mentions, embedded notes, and a graph of how your ideas connect.
 - **Let the notebook remember for you.** While you write, the margin quietly suggests an old note that echoes the paragraph you are writing. Nothing is ever linked automatically.
@@ -24,6 +39,8 @@ Most note apps keep your thinking in their database. Carnet keeps it in **files 
 This is a **proof of concept**, not a SaaS: there is no backend to sign up for. You run it, your notes stay yours.
 
 ## Screenshots
+
+![Carnet on a computer: the greeting, the microphone, and « ou écrire… »](docs/captures/accueil.jpg)
 
 | A note, with its links in the margin | The graph of ideas (dark theme) |
 |---|---|
@@ -154,7 +171,9 @@ Carnet is one of the proofs of concept I build to explore how personal knowledge
 
 ## En français
 
-**Carnet** est un carnet de notes pour chercheurs et créatifs, pensé comme un « second cerveau » qui vous appartient.
+**Carnet** est un carnet de notes pour chercheurs et créatifs, pensé comme un « second cerveau » qui vous appartient. **Sa promesse : parlez, c'est écrit, relié, et votre IA le sait.**
+
+- **La voix d'abord** : l'accueil, c'est une salutation et un grand micro, « Parlez, j'écris. ». Sur le téléphone, un toucher crée une note datée et ouvre le clavier : vous touchez le micro du clavier et parlez en marchant. Sur le Mac, dans Safari, la dictée est intégrée (le texte provisoire s'écrit au crayon, puis à l'encre). Votre voix n'est jamais envoyée à un service de reconnaissance tiers par l'app.
 
 - **Vos notes sont des fichiers Markdown** sur votre ordinateur (un dossier par carnet). Pas de compte, pas de cloud imposé, rien à installer à part Python.
 - **Tout se retrouve** : recherche plein texte sans tenir compte des accents, palette ⌘K pour ouvrir une note ou lancer une commande.

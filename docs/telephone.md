@@ -94,7 +94,7 @@ At the bottom of the notebooks drawer, the sync status says when everything is s
 
 ## Dictating notes while walking
 
-On a phone, use the **microphone of your keyboard** (Gboard, Samsung Keyboard, the iPhone keyboard) in any note. If it writes in the wrong language, set the dictation language in the keyboard settings: on Android, *Settings › General management › Keyboard › Voice input* (the exact path depends on the phone), on iPhone *Settings › General › Keyboard › Dictation Languages*.
+This is what Carnet is built for. On the home page, tap the large **microphone**: a note named after the date and time is created and the keyboard opens. Then tap the **microphone of your keyboard** (Gboard, Samsung Keyboard, the iPhone keyboard) and speak; the text is written into the note and saved as you go. The same keyboard microphone works in any note. If it writes in the wrong language, set the dictation language in the keyboard settings: on Android, *Settings › General management › Keyboard › Voice input* (the exact path depends on the phone), on iPhone *Settings › General › Keyboard › Dictation Languages*.
 
 The 🎤 button of the app itself is only offered in Safari on the Mac, which uses Apple's on-device speech recognition.
 
