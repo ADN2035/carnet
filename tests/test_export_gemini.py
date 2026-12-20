@@ -24,7 +24,13 @@ class Export(AvecDossier):
         self.assertIn("Idée publique", tout)
         for interdit in ("1234", "secret", "Privé"):
             self.assertNotIn(interdit, tout)
-        self.assertNotIn("Cité par", tout.split("Code du coffre")[-1] if "Code du coffre" in tout else "")
+        # Les notes exclues n'apparaissent dans aucune liste de liens calculée par l'export.
+        for ligne in tout.splitlines():
+            if ligne.lstrip("*- ").startswith(("Liens vers", "Cité par", "Notes apparentées")):
+                self.assertNotIn("Code du coffre", ligne)
+                self.assertNotIn("Accès banque", ligne)
+        self.assertNotIn("## Code du coffre", tout)
+        self.assertNotIn("## Accès banque", tout)
 
 
 if __name__ == "__main__":
