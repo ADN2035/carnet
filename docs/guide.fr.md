@@ -1,0 +1,200 @@
+# Mode d'emploi : se servir de Carnet à pleine puissance
+
+*[English version](guide.md)*
+
+Carnet est fait pour une seule chose : **sortir les idées de votre tête sans les perdre**, puis vous les rendre au bon moment, à vous ou à votre IA. Ce guide suit une journée d'usage plutôt que la liste des boutons. Chaque partie répond à « je veux faire ça : comment ? ».
+
+L'installation est décrite ailleurs : [ordinateur](installation.md), [téléphone](telephone.md), [import de vos anciennes notes](import.md), [Claude et Gemini](ia.md).
+
+> **Une règle à retenir** : tout est rangé, rien n'est caché. Une seule chose est à l'écran, la page. Le reste vient quand on l'appelle, et presque tout s'appelle avec **⌘K** (Ctrl + K sur Windows et Linux).
+
+---
+
+## 1. Capturer : une idée ne doit jamais attendre
+
+### Dicter en marchant (le geste principal)
+
+1. Sur le téléphone, ouvrez Carnet depuis l'écran d'accueil (voir [le guide du téléphone](telephone.md) pour l'y ajouter).
+2. Touchez le **micro violet**. Une note datée se crée, par exemple « Note vocale, 20 déc. à 8h12 », et le clavier s'ouvre.
+3. Touchez le **micro du clavier** (Gboard, clavier Samsung ou clavier de l'iPhone), puis parlez. Réglez la langue de dictée du clavier sur le français si elle ne l'est pas.
+4. Rangez le téléphone. La note est enregistrée en quelques secondes, et envoyée dès que le réseau revient.
+
+Sur le Mac, dans Safari, le micro lance directement la dictée : le texte provisoire s'écrit en gris, au crayon, puis passe à l'encre une fois reconnu. Dites « virgule », « point », « point d'interrogation », « à la ligne » pour la ponctuation. Échap ou 🎤 pour finir.
+
+**Astuce** : dites d'abord un ou deux mots-clés précis (« Projet essai », « Ricci », le nom d'une personne). C'est ce qui permet ensuite à Carnet de retrouver la note et de la relier.
+
+### Écrire vite, sans réfléchir où
+
+Sur l'accueil, tapez directement dans « ou écrire… ». La première ligne devient le titre, Entrée passe au texte. La note n'a pas de carnet : c'est voulu, vous la rangerez plus tard (ou Carnet vous proposera où la mettre, voir la partie 2).
+
+### La note du jour
+
+**⌘⇧J**, ou « Note du jour » sur l'accueil : une note `AAAA-MM-JJ` dans le carnet « Journal ». Si vous avez un modèle « Note du jour » (carnet « Modèles »), il sert de départ. Bon endroit pour les pensées en vrac de la journée.
+
+### Partir d'un modèle
+
+Toute note du carnet **« Modèles »** est un modèle. Menu ▾ de « Nouvelle note » › « Nouvelle note depuis un modèle… ». `{{date}}`, `{{date-longue}}`, `{{heure}}` et `{{titre}}` sont remplacés à la création. Idéal pour une fiche de lecture, un compte rendu de réunion, une revue de projet.
+
+---
+
+## 2. Laisser Carnet ranger (sans jamais rien faire à votre place)
+
+### « Ça ressemble à la suite de… »
+
+Quand vous avez dicté ou écrit une note depuis l'accueil, Carnet la compare à vos autres notes, 6 secondes après votre dernier mot ou quand vous la quittez. Si une ancienne note en parle déjà, une bulle demande :
+
+> Ça ressemble à la suite de « Projet : un essai sur l'attention ». L'ajouter à la fin ?
+
+- **Ajouter** : votre texte est recopié à la fin de cette note, sous « *Ajouté le 20 décembre 2026* », et la petite note part à la corbeille. **Annuler** défait tout pendant 7 secondes.
+- **Garder à part** : rien ne change.
+
+C'est ce qui évite les cent notes éparpillées sur le même sujet. La question n'est posée qu'une fois par note.
+
+### Carnets, piles et tags
+
+- **Carnets** (☰ ou **⌘1**) : un carnet est un dossier. Créez-en avec +, renommez ou supprimez avec ⋯. Pour ranger une note, glissez-la depuis la liste sur un carnet, ou choisissez son carnet dans **ⓘ**.
+- **Piles** : des groupes de carnets (« Recherche », « Atelier »…). Glissez un carnet sur une pile pour l'y ranger. Un clic sur une pile montre toutes ses notes.
+- **Tags** : dans ⓘ. Les tags s'imbriquent : `projet/essai` est rangé sous `projet`.
+- **Raccourcis** : ☆ dans ⓘ, pour les notes que vous rouvrez tout le temps.
+
+**Une habitude qui paie** : une fois par semaine, ouvrez la vue « Sans carnet » (ou la « Boîte de réception ») et rangez ce qui traîne. La revue de la semaine (partie 5) vous en donne la liste.
+
+---
+
+## 3. Relier : là où les idées prennent de la valeur
+
+### Les liens `[[ ]]`
+
+Tapez `[[` dans une note : Carnet propose vos titres, Entrée choisit. Un clic sur le lien ouvre la note, ou propose de la créer si elle n'existe pas encore. `[[Titre|texte affiché]]` change le texte du lien ; `![[Titre]]` seul sur une ligne affiche l'autre note à l'intérieur de celle-ci.
+
+Ne recopiez pas une idée d'une note à l'autre : **reliez-la**.
+
+### La marge : ∵ parce que, ∴ donc
+
+À droite de la note (ou dessous, sur petit écran) :
+
+- **∵ parce que** : les notes qui mènent à celle-ci, avec la phrase où elles la citent ;
+- **∴ donc** : les notes vers lesquelles elle mène ;
+- **Mentions non liées** : les notes qui citent son titre sans lien. « Relier » en fait un vrai lien ;
+- **Notes apparentées** : les notes qui partagent ses mots rares. « Relier » ajoute un lien en fin de note, sur une ligne « Voir aussi : ».
+
+### La marge qui murmure
+
+Pendant que vous écrivez, après une courte pause, une ligne très pâle peut apparaître en haut de la marge : « ∴ ça rappelle *…* ». C'est une ancienne note qui fait écho au paragraphe en cours. Ignorez-la, ouvrez-la, ou « relier ». Rien n'est jamais relié tout seul.
+
+### Le graphe
+
+Palette › « Graphe des idées » : toutes vos notes en points, colorés par pile, les liens en traits. Filtrez par pile, carnet ou tag ; cochez « notes apparentées » pour voir les parentés en pointillés. Dans une note, ⓘ › « Graphe de cette note » montre seulement son voisinage. Cherchez les **points isolés** : ce sont des idées qui attendent d'être reliées.
+
+### Le fil du raisonnement
+
+Quand vous passez de note en note par les liens, le chemin s'écrit au-dessus du titre : *A ∴ B ∴ C*. Un clic sur une étape y revient. Pratique pour suivre une idée sans se perdre.
+
+---
+
+## 4. Retrouver : même ce dont vous ne vous souvenez qu'à moitié
+
+Tout passe par **⌘K** (ou la pilule « Chercher ou aller à… » en haut) :
+
+- **Par titre** : quelques lettres, accents et majuscules ignorés. Entrée ouvre.
+- **Dans le texte** : les notes qui contiennent tous vos mots, avec un extrait.
+- **Par idée** : décrivez l'idée en une phrase, comme vous la raconteriez. Par exemple : *« l'idée où je disais qu'il faut arrêter un peu l'IA pour retrouver le goût de penser »*. Carnet trouve les notes qui partagent les mots rares de votre phrase, sans avoir besoin des mots exacts, et montre la phrase qui en parle.
+- **Des commandes** : tapez « sombre », « graphe », « revue », « corbeille », « langue »…
+- **Rien ne correspond ?** « Créer la note … » est en bas de la liste.
+
+Pour une recherche approfondie, avec tri et filtres : **⌘⇧F** ouvre la liste et son champ « Filtrer ces notes… ».
+
+**Quand la recherche par idée ne suffit pas** : elle compare des mots, pas le sens. Si vous avez décrit l'idée avec des mots très différents, demandez à votre IA (partie 6), qui comprend le sens.
+
+---
+
+## 5. Faire le point : laisser les idées remonter
+
+### La revue de la semaine
+
+À la première ouverture de chaque semaine, Carnet prépare une note **« Revue de la semaine du … »** dans le Journal :
+
+- les **nouvelles notes**, par pile et carnet, avec leur première phrase ;
+- les **notes reprises** ;
+- les notes **à ranger** ;
+- des **rapprochements** : des notes qui parlent de la même chose sans être reliées.
+
+Prenez dix minutes pour la lire : rangez, reliez les rapprochements qui ont du sens, et ajoutez en bas ce que la semaine vous a appris. ⌘K › « Revue de la semaine » la rouvre à tout moment.
+
+### Les signaux discrets
+
+- **La patine** : une note que vous n'avez pas ouverte depuis des mois a un titre plus pâle dans la liste. C'est peut-être le moment de la relire.
+- **Vos propres questions** : certains jours, la page d'accueil affiche une question que vous avez écrite un jour dans une note, avec le lien vers elle. Une invitation à y répondre.
+- **« Vous étiez ici »** : une note se rouvre à l'endroit exact où vous l'aviez laissée.
+
+---
+
+## 6. Penser avec votre IA
+
+C'est là que Carnet devient un second cerveau : plus vous y déposez d'idées, plus votre IA vous connaît. Installez d'abord le lien (voir [Claude et Gemini](ia.md)) :
+
+- **Claude** lit vos notes par un serveur MCP local, en lecture seule, depuis n'importe quel projet ;
+- **Gemini et NotebookLM** lisent une copie automatique dans Google Drive (le carnet « Privé » n'y va jamais).
+
+### Ce qu'on peut leur demander
+
+- *« Retrouve l'idée où je parlais de… et dis-moi dans quelle note elle est. »*
+- *« Résume ma revue de la semaine et dis-moi quelles idées reviennent le plus. »*
+- *« Quelles notes parlent de mon projet d'essai ? Fais-en un plan, en citant les notes. »*
+- *« À partir de mes notes, propose cinq idées d'articles qui me ressemblent, pas des idées génériques. »*
+- *« Écris ce mail avec mon style : lis d'abord deux ou trois de mes notes sur le sujet. »*
+- *« Quelles idées ai-je eues il y a plus de six mois et jamais reprises ? »*
+
+Demandez toujours à l'IA de **citer les notes** qu'elle utilise : vous pourrez vérifier, et ouvrir la note dans Carnet.
+
+### Du Drive vers vos notes
+
+Un texte préparé avec Gemini, ou un fichier `.md` / `.txt` enregistré depuis l'app Drive du téléphone : posez-le dans **Mon Drive › Carnet - à importer**, il devient une note dans la minute (voir [l'import](import.md)).
+
+---
+
+## 7. Recettes : l'outil à pleine puissance
+
+**D'une idée dictée en marchant à un article**
+1. Dictez l'idée, avec ses mots-clés. Acceptez « la suite de… » si Carnet la rattache à un projet.
+2. Le soir, ouvrez la note et reliez-la avec `[[ ]]` aux concepts qu'elle utilise.
+3. Ouvrez le graphe de la note : ses voisins sont votre matière.
+4. Demandez à Claude : *« À partir de cette note et des notes reliées, propose un plan d'article, avec mon style. »*
+
+**Préparer un projet avec six mois de notes**
+1. ⌘K › « Par idée » : décrivez le projet en une phrase et ouvrez les notes trouvées.
+2. Créez une note-sommaire du projet qui les relie toutes avec `[[ ]]`.
+3. Donnez ce sommaire à votre IA : elle lira les notes liées et partira de *vos* idées.
+
+**Une revue du dimanche en dix minutes**
+1. Ouvrez la revue de la semaine.
+2. Rangez les notes « à ranger », reliez les rapprochements justes.
+3. Écrivez en bas une phrase : ce que la semaine vous a appris.
+
+**Vider sa tête avant de dormir**
+Micro, trois idées à la suite, téléphone posé. Demain, la revue ou « la suite de… » les remettra à leur place.
+
+---
+
+## 8. Raccourcis
+
+| Raccourci | Action |
+|---|---|
+| ⌘K (ou ⌘O) | Palette : chercher, aller à une note, lancer une commande |
+| ⌘K sur un texte sélectionné | Faire un lien |
+| ⌘⇧J | Note du jour |
+| ⌘⇧F | Ouvrir la liste et son champ de recherche |
+| ⌘\ | Ouvrir ou ranger les deux volets |
+| ⌘1 / ⌘2 | Volet des carnets / liste des notes |
+| ⌘B / ⌘I | Gras / italique |
+| ⌘E | Voir le Markdown brut |
+| ⌘S | Enregistrer tout de suite (l'enregistrement est de toute façon automatique) |
+| Tab / ⇧Tab | Retrait dans une liste |
+| `[[` | Lien vers une note |
+| Échap | Ranger ce qui est ouvert, du plus proche au plus lointain |
+
+Sur Windows et Linux, ⌘ est Ctrl.
+
+**Réglages, tous dans ⌘K** : « Thème » (automatique, clair, sombre), « Langue » (français, anglais), « Mon prénom… » (pour la salutation).
+
+**Rien ne se perd** : une note supprimée va à la corbeille, d'où on la ramène. Vos notes sont des fichiers Markdown dans un dossier à vous : vous pouvez les ouvrir avec n'importe quel éditeur, et arrêter Carnet quand vous voulez.

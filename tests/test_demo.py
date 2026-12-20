@@ -27,7 +27,9 @@ class Demo(unittest.TestCase):
             titres[meta["titre"].casefold()] = contenu
         self.assertGreaterEqual(len(titres), 15)
         for contenu in titres.values():
-            for cible in re.findall(r"!?\[\[([^\]|#]+)", contenu):
+            # Comme dans l'app, rien n'est cherché dans le code (`…` et blocs ```).
+            texte = re.sub(r"`[^`\n]*`", "", re.sub(r"```.*?```", "", contenu, flags=re.S))
+            for cible in re.findall(r"!?\[\[([^\]|#]+)", texte):
                 self.assertIn(cible.strip().casefold(), titres, f"lien vers une note absente : {cible}")
 
     def test_piles_connues(self):

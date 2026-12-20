@@ -10,7 +10,7 @@
   <img src="docs/captures/voix-telephone.jpg" alt="Carnet on a phone: a greeting and a microphone button, « Parlez, j'écris »" width="280">
 </p>
 
-**[Try the demo →](https://adn2035.github.io/carnet/?demo)** (sample notes in English or French, kept in your browser, nothing is sent anywhere)
+**[Try the demo →](https://adn2035.github.io/carnet/?demo)** (sample notes in English or French, kept in your browser, nothing is sent anywhere) · **[How to use it →](docs/guide.md)**
 
 > 🇫🇷 **En français** : *Parlez. C'est écrit, relié, et votre IA le sait.* Carnet est un carnet de notes qui commence par la voix : sur le téléphone, un toucher sur le micro, vous parlez en marchant, et la note s'écrit. Elle se relie à vos autres notes (liens `[[ ]]`, rétroliens, graphe), et Claude ou Gemini peuvent la lire aussitôt. Vos notes restent des fichiers Markdown à vous. [Résumé complet en français ↓](#en-français)
 
@@ -116,6 +116,7 @@ Then double-click `scripts/Carnet.command`, and in Safari choose *File › Add t
 
 | Guide | What it covers |
 |---|---|
+| [How to use Carnet](docs/guide.md) ([en français](docs/guide.fr.md)) | A day of use: capture, let Carnet file, connect, find, take stock, think with your AI; recipes and shortcuts |
 | [Installation](docs/installation.md) | Mac, Linux, Windows; automatic start; updating; where things are |
 | [Import your notes](docs/import.md) | Evernote, Obsidian, Notion, Bear, Joplin, Apple Notes, Google Keep, any Markdown or text |
 | [On your phone](docs/telephone.md) | Private GitHub repository, automatic sync, your own copy of the web app, access key, home screen |
@@ -214,6 +215,6 @@ Et à force de s'en servir, le carnet accumule votre contexte : votre vocabulair
 - **Partout** : la même interface sur le téléphone, qui lit et écrit directement un dépôt GitHub privé, avec une clé limitée à ce seul dépôt.
 - **Design « une feuille, une idée »** : une page au centre, le reste rangé ; thèmes clair et sombre ; dix détails discrets (encre fraîche qui sèche, patine des vieilles notes, « vous étiez ici », fil du raisonnement, corbeille qui pardonne…).
 
-**Démarrer** : `python3 serveur.py`, puis http://localhost:8765. Les guides (en anglais) expliquent l'[installation](docs/installation.md), l'[import de vos notes](docs/import.md), le [téléphone](docs/telephone.md) et la [connexion à Claude et Gemini](docs/ia.md). L'interface est en français ou en anglais (⌘K › Langue).
+**Démarrer** : `python3 serveur.py`, puis http://localhost:8765. Le **[mode d'emploi](docs/guide.fr.md)** explique comment s'en servir à pleine puissance. Les autres guides (en anglais) expliquent l'[installation](docs/installation.md), l'[import de vos notes](docs/import.md), le [téléphone](docs/telephone.md) et la [connexion à Claude et Gemini](docs/ia.md). L'interface est en français ou en anglais (⌘K › Langue).
 
 Auteur : **Alain Didier Noutchegueme**, consultant en stratégie IA. Licence MIT.
