@@ -53,6 +53,8 @@ Most note apps keep your thinking in their database. Carnet keeps it in **files 
 - **Find anything, instantly.** Full-text search that ignores accents and case, a ⌘K palette to open a note or run a command.
 - **Link ideas like Obsidian.** `[[Wiki links]]`, backlinks, unlinked mentions, embedded notes, and a graph of how your ideas connect.
 - **Let the notebook remember for you.** While you write, the margin quietly suggests an old note that echoes the paragraph you are writing. Nothing is ever linked automatically.
+- **No need to know where an idea belongs.** After a voice note, Carnet looks for the older note it continues and asks: *"This looks like a follow-up to 'Project: an essay on attention'. Add it at the end?"* One tap appends it (and *Undo* takes it back); *Keep separate* leaves it alone.
+- **A weekly review, written for you.** Every Monday, a note gathers last week: the new notes with their first sentence, the ones you revisited, the ones still to file, and notes that talk about the same thing without being linked. Ask Claude or Gemini to summarise it, and they read it with everything it links to.
 - **Give your AI your context.** A read-only MCP server lets Claude search and read your notes from any project; an automatic export lets Gemini / NotebookLM read them from Google Drive.
 - **Bring your past with you.** Import Evernote (`.enex`), an Obsidian vault, a Notion export, or any folder of Markdown or text files.
 - **Take it everywhere.** The same interface runs on your phone, reading and writing a private GitHub repository directly from the browser.
@@ -205,6 +207,8 @@ Et à force de s'en servir, le carnet accumule votre contexte : votre vocabulair
 - **Tout se retrouve** : recherche plein texte sans tenir compte des accents, palette ⌘K pour ouvrir une note ou lancer une commande.
 - **Les idées se relient** comme dans Obsidian : liens `[[ ]]`, rétroliens (« ∵ parce que »), liens sortants (« ∴ donc »), mentions non liées, notes intégrées, graphe des idées, notes apparentées calculées dans le navigateur.
 - **La marge murmure** : pendant que vous écrivez, une ancienne note qui fait écho apparaît, très pâle. Rien n'est relié tout seul.
+- **Pas besoin de savoir où ranger une idée** : après une note vocale, Carnet cherche la note qu'elle prolonge et demande « Ça ressemble à la suite de… L'ajouter à la fin ? ». Un toucher l'ajoute, « Annuler » la reprend.
+- **Une revue de la semaine** : chaque lundi, une note rassemble la semaine écoulée (nouvelles notes, notes reprises, à ranger, rapprochements), que Claude ou Gemini peuvent résumer.
 - **Vos IA vous connaissent** : un serveur MCP en lecture seule pour Claude, un export automatique vers Google Drive pour Gemini et NotebookLM. Le carnet « Privé » n'est jamais exporté.
 - **Votre passé vous suit** : import d'Evernote (`.enex`), d'un coffre Obsidian, d'un export Notion ou de n'importe quel dossier de fichiers Markdown ou texte.
 - **Partout** : la même interface sur le téléphone, qui lit et écrit directement un dépôt GitHub privé, avec une clé limitée à ce seul dépôt.

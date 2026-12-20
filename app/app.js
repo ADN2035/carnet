@@ -347,17 +347,25 @@ function secherEncre() {
 
 /** Une bulle avec un bouton « Annuler », plutôt qu'une question avant d'agir. */
 function afficherAnnulation(message, annuler) {
+  afficherProposition(message, [{ libelle: tx('Annuler'), faire: annuler }], 7000);
+}
+
+/** Une bulle avec un message et des boutons ([{ libelle, faire }]) ; elle s'efface seule après `duree` ms. */
+function afficherProposition(message, actions, duree) {
   clearTimeout(minuteurAlerte);
-  const bouton = creer('button', 'alerte-action', tx('Annuler'));
-  bouton.type = 'button';
-  bouton.addEventListener('click', () => {
-    el.alerte.hidden = true;
-    annuler();
-  }, { once: true });
-  el.alerte.replaceChildren(creer('span', null, message), bouton);
+  const boutons = actions.map(({ libelle, faire }) => {
+    const bouton = creer('button', 'alerte-action', libelle);
+    bouton.type = 'button';
+    bouton.addEventListener('click', () => {
+      el.alerte.hidden = true;
+      faire();
+    }, { once: true });
+    return bouton;
+  });
+  el.alerte.replaceChildren(creer('span', null, message), ...boutons);
   el.alerte.classList.add('info');
   el.alerte.hidden = false;
-  minuteurAlerte = setTimeout(() => { el.alerte.hidden = true; }, 7000);
+  minuteurAlerte = setTimeout(() => { el.alerte.hidden = true; }, duree);
 }
 
 /** Le titre d'une note tel qu'on l'affiche : « Sans titre » (dans la langue de l'interface) s'il est vide. */
@@ -971,6 +979,7 @@ async function ouvrirNote(id) {
   memoriserPosition();
   const depuis = noteActive && !noteActive.dansCorbeille ? noteActive.id : null;
   await enregistrerMaintenant();
+  if (depuis && notesNouvelles.get(depuis) === false) proposerSuite(depuis);
   try {
     if (vue.type === 'corbeille') {
       noteActive = { ...(await api('GET', '/api/corbeille/' + encodeURIComponent(id))), dansCorbeille: true };
@@ -1103,6 +1112,8 @@ function marquerActive() {
 function fermerNote() {
   Editeur.arreterDictee();
   memoriserPosition();
+  const depuis = noteActive?.id;
+  if (depuis && notesNouvelles.get(depuis) === false) enregistrerMaintenant().then(() => proposerSuite(depuis));
   fil = [];
   el.fil.hidden = true;
   noteActive = null;
@@ -1204,6 +1215,7 @@ async function creerNote(imposees = {}) {
       Object.assign(note, await api('PUT', '/api/notes/' + encodeURIComponent(note.id), { epingle: true }));
     }
     remplacerResume(note);
+    if (imposees.neutre) notesNouvelles.set(note.id, false);
     noteActive = note;
     if (recherche.texte) effacerRecherche(false);
     afficherNavigation();
@@ -2060,6 +2072,7 @@ function commandesPalette() {
   return [
     { cle: 'nouvelle', libelle: 'Nouvelle note', icone: 'i-plume', mots: 'creer ecrire' },
     { cle: 'jour', libelle: tx('Note du jour'), icone: 'i-soleil', raccourci: '⌘⇧J', mots: 'journal aujourd hui date daily today' },
+    { cle: 'revue', libelle: tx('Revue de la semaine'), icone: 'i-soleil', mots: 'recapitulatif resume bilan semaine dernieres notes weekly review recap summary week' },
     { cle: 'modele', libelle: tx('Nouvelle note depuis un modèle…'), icone: 'i-plume', mots: 'template' },
     { cle: 'graphe', libelle: tx('Graphe des idées'), icone: 'i-graphe', mots: 'carte liens connexions reseau graph map links' },
     n && { cle: 'graphe-local', libelle: tx('Graphe de cette note'), icone: 'i-graphe' },
@@ -2239,6 +2252,7 @@ function executerCommande(cle) {
   switch (cle) {
     case 'nouvelle': return creerNote();
     case 'jour': return noteDuJour();
+    case 'revue': return ouvrirRevue();
     case 'modele': return choisirModele();
     case 'graphe': return ouvrirGraphe();
     case 'graphe-local': return noteActive && ouvrirGraphe(noteActive.id);
@@ -2458,6 +2472,7 @@ Editeur.initialiser(
     surChangement: () => {
       programmerSauvegarde();
       programmerMurmure();
+      programmerSuite();
       noterFrappe();
     },
     prefixe: () => (el.carnet.value ? '../' : ''),
@@ -2586,6 +2601,271 @@ const CARNETS_SANS_QUESTIONS = new Set(['privé', 'prive', 'modèles']);
 // Comme pour l'export Gemini : rien qui ressemble à des identifiants.
 const RE_TITRE_SENSIBLE = /credential|mot de passe|password|code de confirmation|identifiants?\b/;
 const RE_CONTENU_SENSIBLE = /(mot de passe|password|passwd|\bmdp|identifiant|\blogin|\bpwd|nom d.utilisateur|username)\s*[:=]/;
+
+/* --- « La suite de… » : une nouvelle note qui prolonge une ancienne --- */
+
+// Les notes nées dans cette session depuis l'accueil (micro ou page blanche) : id → déjà proposée ?
+const notesNouvelles = new Map();
+let minuteurSuite = null;
+const CARNETS_PRIVES = new Set(['privé', 'prive']);
+const RE_TITRE_VOCAL = /^(Note vocale|Voice note), /;
+const CARNETS_A_RANGER = new Set(['boîte de réception', 'inbox']);
+
+function notePrivee(n) {
+  return CARNETS_PRIVES.has(Liens.cle(n.carnet || ''))
+    || RE_TITRE_SENSIBLE.test(normaliser(n.titre || ''))
+    || RE_CONTENU_SENSIBLE.test(normaliser(contenus?.[n.id] || ''));
+}
+
+/** Après une pause dans une note nouvelle, ou en la quittant : propose la note qu'elle semble prolonger. */
+function programmerSuite() {
+  clearTimeout(minuteurSuite);
+  const id = noteActive?.id;
+  if (!id || notesNouvelles.get(id) !== false) return;
+  minuteurSuite = setTimeout(() => proposerSuite(id), 6000);
+}
+
+async function proposerSuite(id) {
+  clearTimeout(minuteurSuite);
+  if (notesNouvelles.get(id) !== false) return;
+  let titre;
+  let texte;
+  try {
+    if (noteActive?.id === id) {
+      titre = el.titre.value.trim();
+      texte = Editeur.contenu();
+    } else {
+      ({ titre, contenu: texte } = await api('GET', '/api/notes/' + encodeURIComponent(id)));
+    }
+    await chargerContenus();
+  } catch {
+    return; // note jetée entre-temps, ou hors ligne
+  }
+  const sens = `${RE_TITRE_VOCAL.test(titre) ? '' : titre} ${texte}`;
+  if (normaliser(sens).split(/\s+/).filter((m) => m.length > 2).length < 8) return; // trop court pour juger
+  const exclure = new Set([id, ...notesNouvelles.keys()]);
+  for (const n of notes) {
+    const carnet = Liens.cle(n.carnet || '');
+    if (carnet === Liens.cle(CARNET_MODELES) || carnet === Liens.cle(CARNET_JOURNAL) || notePrivee(n)) exclure.add(n.id);
+  }
+  const [cible] = Liens.proches(sens, { exclure, max: 1, seuil: 0.22 });
+  if (!cible || notesNouvelles.get(id) !== false) return;
+  notesNouvelles.set(id, true); // une seule proposition par note
+  afficherProposition(tx("Ça ressemble à la suite de « {0} ». L'ajouter à la fin ?", titreAffiche(cible.titre)), [
+    { libelle: tx('Ajouter'), faire: () => ajouterALaSuite(id, cible.id) },
+    { libelle: tx('Garder à part'), faire: () => {} },
+  ], 15000);
+}
+
+/** Recopie la note `id` à la fin de `cibleId`, puis met `id` à la corbeille ; « Annuler » défait les deux. */
+async function ajouterALaSuite(id, cibleId) {
+  await enregistrerMaintenant();
+  try {
+    const [source, cible] = await Promise.all([
+      api('GET', '/api/notes/' + encodeURIComponent(id)),
+      api('GET', '/api/notes/' + encodeURIComponent(cibleId)),
+    ]);
+    const lignes = [`*${tx('Ajouté le {0}', formatDateLongue.format(new Date()))}*`];
+    if (source.titre && !RE_TITRE_VOCAL.test(source.titre)) lignes.push(`**${source.titre}**`);
+    const ajout = [lignes.join('\n'), source.contenu.trim()].filter(Boolean).join('\n\n');
+    const avant = cible.contenu;
+    const apres = `${avant.replace(/\s+$/, '')}${avant.trim() ? '\n\n' : ''}${ajout}\n`;
+    const resultat = await api('PUT', '/api/notes/' + encodeURIComponent(cibleId), { contenu: apres });
+    remplacerResume({ ...resultat, contenu: apres });
+    await api('DELETE', '/api/notes/' + encodeURIComponent(id));
+    retirerResume(id);
+    notesNouvelles.delete(id);
+    corbeille = await api('GET', '/api/corbeille');
+    if (noteActive?.id === id || noteActive?.id === cibleId) {
+      noteActive = null;
+      await ouvrirNote(cibleId);
+    }
+    afficherNavigation();
+    afficherListe();
+    afficherAnnulation(tx('Ajouté à la suite de « {0} ».', titreAffiche(cible.titre)), () => annulerSuite(id, cibleId, avant, apres));
+  } catch (e) {
+    afficherAlerte(tx("Impossible d'ajouter la note à la suite : {0}", e.message));
+  }
+}
+
+async function annulerSuite(id, cibleId, avant, apres) {
+  await enregistrerMaintenant();
+  try {
+    const cible = await api('GET', '/api/notes/' + encodeURIComponent(cibleId));
+    if (cible.contenu === apres) {
+      const resultat = await api('PUT', '/api/notes/' + encodeURIComponent(cibleId), { contenu: avant });
+      remplacerResume({ ...resultat, contenu: avant });
+    }
+    if (noteActive?.id === cibleId) noteActive = null;
+    await annulerSuppression(id); // rouvre la note revenue de la corbeille
+  } catch (e) {
+    afficherAlerte(tx("Impossible d'annuler : {0}", e.message));
+  }
+}
+
+/* --- La revue de la semaine : chaque lundi, une note qui rassemble la semaine écoulée --- */
+
+const TAG_REVUE = 'revue';
+const formatJourMois = new Intl.DateTimeFormat(Langue.locale, { day: 'numeric', month: 'long' });
+const formatDateLongue = new Intl.DateTimeFormat(Langue.locale, { day: 'numeric', month: 'long', year: 'numeric' });
+
+/** Le lundi à 0 h de la semaine qui contient `date`. */
+function lundiDe(date) {
+  const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  return d;
+}
+
+function titreRevue(lundi) {
+  return tx('Revue de la semaine du {0}', formatDateLongue.format(lundi));
+}
+
+/** Première phrase lisible d'une note, sans syntaxe Markdown. */
+function premierePhrase(texte) {
+  const propre = (texte || '').replace(/```[\s\S]*?```/g, ' ')
+    .replace(/!?\[\[([^\]|]*)\|?([^\]]*)\]\]/g, (m, a, b) => b || a)
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1');
+  for (const brute of propre.split('\n')) {
+    const ligne = brute.replace(/^\s*(#+|>|[-*+]\s+\[[ xX]\]|[-*+]|\d+[.)])\s*/, '').replace(/[*_`|]/g, '').trim();
+    if (ligne.length < 3 || /^-{3,}$/.test(ligne)) continue;
+    const phrase = (ligne.match(/^.*?[.!?…](\s|$)/) || [ligne])[0].trim();
+    return phrase.length > 160 ? phrase.slice(0, 157).replace(/\s+\S*$/, '') + '…' : phrase;
+  }
+  return '';
+}
+
+/** Un lien [[ ]] vers la note, si son titre la désigne sans erreur ; sinon son titre entre guillemets. */
+function lienPossible(n) {
+  return n.titre && n.titre !== 'Sans titre' && !/[[\]|#]/.test(n.titre)
+    && notes.filter((x) => Liens.cle(x.titre) === Liens.cle(n.titre)).length === 1;
+}
+
+function lienVers(n) {
+  return lienPossible(n) ? `[[${n.titre}]]` : `« ${titreAffiche(n.titre)} »`;
+}
+
+/** Le texte de la revue de la semaine qui commence `lundi`, ou null s'il ne s'est rien passé. */
+function texteRevue(lundi) {
+  const fin = new Date(lundi);
+  fin.setDate(fin.getDate() + 7);
+  const debutIso = lundi.toISOString();
+  const finIso = fin.toISOString();
+  const dans = (iso) => iso && iso >= debutIso && iso < finIso;
+  const retenues = notes.filter((n) => !(n.tags || []).includes(TAG_REVUE)
+    && Liens.cle(n.carnet || '') !== Liens.cle(CARNET_MODELES) && !notePrivee(n));
+  const nouvelles = retenues.filter((n) => dans(n.cree)).sort((a, b) => a.cree.localeCompare(b.cree));
+  const modifiees = retenues.filter((n) => !dans(n.cree) && dans(n.modifie)).sort((a, b) => b.modifie.localeCompare(a.modifie));
+  if (!nouvelles.length && !modifiees.length) return null;
+
+  const pileDe = new Map();
+  for (const p of piles) for (const c of p.carnets) pileDe.set(Liens.cle(c), p.nom);
+  const groupe = (n) => {
+    if (!n.carnet) return tx('Sans carnet');
+    const pile = pileDe.get(Liens.cle(n.carnet));
+    return pile ? `${pile} › ${n.carnet}` : n.carnet;
+  };
+  const parGroupe = (liste, avecPhrase) => {
+    const groupes = new Map();
+    for (const n of liste) {
+      if (!groupes.has(groupe(n))) groupes.set(groupe(n), []);
+      groupes.get(groupe(n)).push(n);
+    }
+    const lignes = [];
+    for (const [nom, elements] of [...groupes].sort((a, b) => comparerTextes(a[0], b[0]))) {
+      lignes.push('', `**${nom}**`, '');
+      for (const n of elements) {
+        const phrase = avecPhrase ? premierePhrase(contenus?.[n.id]) : '';
+        lignes.push(`- ${lienVers(n)}${phrase && phrase !== n.titre ? ' : ' + phrase : ''}`);
+      }
+    }
+    return lignes;
+  };
+
+  const dernier = new Date(fin);
+  dernier.setDate(dernier.getDate() - 1);
+  const bilan = [nouvelles.length && txn(nouvelles.length, '{0} nouvelle note', '{0} nouvelles notes'),
+    modifiees.length && txn(modifiees.length, '{0} note reprise', '{0} notes reprises')].filter(Boolean).join(', ');
+  const lignes = [tx('Du lundi {0} au dimanche {1} : {2}.', formatJourMois.format(lundi), formatJourMois.format(dernier), bilan)];
+  if (nouvelles.length) lignes.push('', '## ' + tx('Nouvelles notes'), ...parGroupe(nouvelles, true));
+  if (modifiees.length) lignes.push('', '## ' + tx('Notes reprises'), ...parGroupe(modifiees, false));
+
+  const aRanger = nouvelles.filter((n) => !n.carnet || CARNETS_A_RANGER.has(Liens.cle(n.carnet)));
+  if (aRanger.length) lignes.push('', '## ' + tx('À ranger'), '', ...aRanger.map((n) => `- ${lienVers(n)}`));
+
+  // Des notes de la semaine qui parlent de la même chose qu'une autre, sans lien entre elles.
+  if (contenus) {
+    const exclure = new Set(notes.filter((n) => !retenues.includes(n) || Liens.cle(n.carnet || '') === Liens.cle(CARNET_JOURNAL)).map((n) => n.id));
+    const paires = [];
+    const vues = new Set();
+    for (const n of nouvelles.slice(0, 40)) {
+      const deja = Liens.relies(n.id);
+      const [proche] = Liens.proches(`${n.titre} ${contenus[n.id] || ''}`, { exclure: new Set([...exclure, n.id, ...deja]), max: 1, seuil: 0.22 });
+      const autre = proche && notes.find((x) => x.id === proche.id);
+      const cle = proche && [n.id, proche.id].sort().join();
+      if (!autre || vues.has(cle) || !lienPossible(n) || !lienPossible(autre)) continue;
+      vues.add(cle);
+      paires.push('- ' + tx('{0} et {1}', lienVers(n), lienVers(autre)));
+      if (paires.length >= 5) break;
+    }
+    if (paires.length) lignes.push('', '## ' + tx('Rapprochements'), '', tx('Ces notes ont des mots rares en commun, mais aucun lien entre elles :'), '', ...paires);
+  }
+  return lignes.join('\n') + '\n';
+}
+
+let revueVerifiee = false;
+
+/** La revue déjà préparée cette semaine (même jetée depuis, si `avecCorbeille`), quelle que soit sa langue. */
+function revueDeCetteSemaine(avecCorbeille) {
+  const debut = lundiDe(new Date()).toISOString();
+  return [...notes, ...(avecCorbeille ? corbeille : [])]
+    .find((n) => (n.tags || []).includes(TAG_REVUE) && (n.cree || '') >= debut);
+}
+
+/** Au démarrage : si la revue de la semaine dernière n'existe pas encore, la prépare. */
+async function verifierRevue() {
+  if (revueVerifiee) return;
+  revueVerifiee = true;
+  const lundi = lundiDe(new Date());
+  lundi.setDate(lundi.getDate() - 7);
+  const titre = titreRevue(lundi);
+  if (revueDeCetteSemaine(true)) return; // déjà faite (ou jetée : ne pas la refaire)
+  try { await chargerContenus(); } catch { return; }
+  const contenu = texteRevue(lundi);
+  if (!contenu) return;
+  const note = await creerRevue(titre, contenu).catch(() => null);
+  if (note) afficherProposition(tx('Votre revue de la semaine du {0} est prête.', formatJourMois.format(lundi)), [
+    { libelle: tx('Ouvrir'), faire: () => ouvrirNoteParId(note.id) },
+  ], 12000);
+}
+
+async function creerRevue(titre, contenu) {
+  const carnet = await assurerCarnet(CARNET_JOURNAL, PILE_JOURNAL);
+  const note = await api('POST', '/api/notes', { titre, contenu, carnet, tags: [TAG_REVUE] });
+  remplacerResume({ ...note, contenu });
+  afficherNavigation();
+  afficherListe();
+  return note;
+}
+
+/** Commande « Revue de la semaine » : ouvre la dernière revue, ou la prépare. */
+async function ouvrirRevue() {
+  fermerNavigation();
+  await enregistrerMaintenant();
+  const lundi = lundiDe(new Date());
+  lundi.setDate(lundi.getDate() - 7);
+  const titre = titreRevue(lundi);
+  const existante = revueDeCetteSemaine(false);
+  if (existante) return ouvrirNoteParId(existante.id);
+  try {
+    await chargerContenus();
+    const contenu = texteRevue(lundi);
+    if (!contenu) return afficherAlerte(tx('Aucune note ajoutée ni reprise la semaine du {0}.', formatJourMois.format(lundi)), 'info');
+    const note = await creerRevue(titre, contenu);
+    await ouvrirNoteParId(note.id);
+  } catch (e) {
+    afficherAlerte(tx('Impossible de préparer la revue : {0}', e.message));
+  }
+}
 
 function questionsDesNotes() {
   const parId = new Map(notes.map((n) => [n.id, n]));
@@ -3278,6 +3558,7 @@ if (!petitEcran.matches) el.accueilEcrire.focus();
     afficherNavigation();
     afficherListe();
     afficherAccueil();
+    setTimeout(() => verifierRevue().catch(() => {}), 3000);
     if (reprises) afficherAlerte(txn(reprises, "{0} note de l'ancienne version a été transférée dans vos fichiers.", "{0} notes de l'ancienne version ont été transférées dans vos fichiers."), 'info');
   } catch (e) {
     if (EN_LIGNE) return afficherAlerte(tx("Impossible d'ouvrir vos notes : {0}", e.message));
