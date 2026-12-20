@@ -1972,7 +1972,7 @@ async function noteDuJour() {
   if (existantes.length) return ouvrirNoteParId(existantes[0].id);
   try {
     const carnet = await assurerCarnet(CARNET_JOURNAL, PILE_JOURNAL);
-    const modele = modeles().find((m) => Liens.cle(m.titre) === 'note du jour');
+    const modele = modeles().find((m) => ['note du jour', 'daily note'].includes(Liens.cle(m.titre)));
     let contenu = '';
     let tags = [];
     if (modele) {
@@ -2014,7 +2014,7 @@ async function choisirModele() {
   if (!ok) return;
   try {
     const carnet = await assurerCarnet(CARNET_MODELES);
-    await creerNote({ titre: 'Note du jour', contenu: MODELE_EXEMPLE, carnet });
+    await creerNote({ titre: tx('Note du jour'), contenu: MODELE_EXEMPLE, carnet });
     afficherAlerte(tx('Modèle créé : modifiez-le à votre goût. {{date}}, {{date-longue}}, {{heure}} et {{titre}} sont remplacés à la création.'), 'info');
   } catch (e) {
     afficherAlerte(tx('Impossible de créer le modèle : {0}', e.message));

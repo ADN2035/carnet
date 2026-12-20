@@ -53,7 +53,7 @@ const DepotGithub = (() => {
   function ouvrirBase() {
     if (base) return base;
     base = new Promise((resoudre, rejeter) => {
-      const requete = indexedDB.open(CONFIG.demo ? 'carnet-demo' : 'carnet', 1);
+      const requete = indexedDB.open(CONFIG.demo ? BASE_DEMO : 'carnet', 1);
       requete.onupgradeneeded = () => {
         const db = requete.result;
         db.createObjectStore('reglages');
@@ -134,6 +134,9 @@ const DepotGithub = (() => {
   /* ---------- Démo : un faux GitHub, en lecture seule, nourri par demo.json ---------- */
 
   let demo = null; // { shaParChemin: Map, texteParSha: Map }
+  // Les notes d'exemple dans la langue de l'interface, chacune dans sa propre base du navigateur.
+  const FICHIER_DEMO = Langue.code === 'en' ? 'demo-en.json' : 'demo.json';
+  const BASE_DEMO = Langue.code === 'en' ? 'carnet-demo-en' : 'carnet-demo';
 
   function empreinte(texte) {
     let h = 0x811c9dc5;
@@ -142,7 +145,7 @@ const DepotGithub = (() => {
   }
 
   async function chargerDemo() {
-    const reponse = await fetch('demo.json', { cache: 'no-cache' }).catch(() => null);
+    const reponse = await fetch(FICHIER_DEMO, { cache: 'no-cache' }).catch(() => null);
     if (!reponse || !reponse.ok) throw new ErreurApi(0, Langue.t('Notes de démonstration introuvables.'));
     const fichiersDemo = await reponse.json();
     demo = { shaParChemin: new Map(), texteParSha: new Map() };
@@ -1032,7 +1035,7 @@ const DepotGithub = (() => {
     if (base) (await base).close();
     base = null;
     await new Promise((resoudre) => {
-      const requete = indexedDB.deleteDatabase('carnet-demo');
+      const requete = indexedDB.deleteDatabase(BASE_DEMO);
       requete.onsuccess = requete.onerror = requete.onblocked = () => resoudre();
     });
   }

@@ -8,7 +8,7 @@
   <img src="docs/captures/voix-telephone.jpg" alt="Carnet on a phone: a greeting and a large microphone button, « Parlez, j'écris »" width="280">
 </p>
 
-**[Try the demo →](https://adn2035.github.io/carnet/?demo)** (sample notes, kept in your browser, nothing is sent anywhere)
+**[Try the demo →](https://adn2035.github.io/carnet/?demo)** (sample notes in English or French, kept in your browser, nothing is sent anywhere)
 
 > 🇫🇷 **En français** : *Parlez. C'est écrit, relié, et votre IA le sait.* Carnet est un carnet de notes qui commence par la voix : sur le téléphone, un toucher sur le micro, vous parlez en marchant, et la note s'écrit. Elle se relie à vos autres notes (liens `[[ ]]`, rétroliens, graphe), et Claude ou Gemini peuvent la lire aussitôt. Vos notes restent des fichiers Markdown à vous. [Résumé complet en français ↓](#en-français)
 
@@ -80,7 +80,7 @@ python3 serveur.py
 
 Open **http://localhost:8765**. Your notes will live in `carnet/notes/`, which is never committed (it is in `.gitignore`).
 
-To see the app with the sample notes instead: `python3 serveur.py --dossier demo/notes`, or open the [online demo](https://adn2035.github.io/carnet/?demo).
+To see the app with the sample notes instead: `python3 serveur.py --dossier demo/notes-en` (or `demo/notes` in French), or open the [online demo](https://adn2035.github.io/carnet/?demo).
 
 On a Mac, make it start by itself at login and open it with a double-click:
 
@@ -120,7 +120,7 @@ flowchart LR
 - **One note = one Markdown file** with a small header (`id`, `titre`, `carnet`, `tags`, dates). Open them with any editor; Carnet sees outside changes without restarting.
 - **No framework, no dependency.** Vanilla HTML/CSS/JS in the browser, Python standard library on the computer. Links, backlinks, the graph and "related notes" (TF-IDF) are computed in the browser.
 - **Online, the same interface** answers the same `/api/…` routes by reading and writing the GitHub repository directly (`depot-github.js`), with an offline queue and conflict copies instead of data loss.
-- **The demo** is that same code fed by `app/demo.json` (fictional notes) instead of GitHub; edits stay in the browser's IndexedDB.
+- **The demo** is that same code fed by `app/demo-en.json` or `app/demo.json` (fictional notes, in the interface's language) instead of GitHub; edits stay in the browser's IndexedDB.
 
 ## Privacy and security
 
@@ -152,7 +152,7 @@ serveur.py      local server and JSON API               stockage.py  note format
 import_evernote.py, importer_markdown.py, importer_depot.py   imports
 export_gemini.py   copy for Gemini (Google Drive)       mcp_notes.py read-only MCP server
 scripts/        installer-mac.sh, synchro.sh, Carnet.command, construire_demo.py
-demo/notes/     the fictional sample notes              tests/       unit tests
+demo/notes(-en) the fictional sample notes              tests/       unit tests
 docs/           guides and screenshots                  CLAUDE.md    the manual for AI assistants
 ```
 

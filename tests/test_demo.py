@@ -7,7 +7,7 @@ import unittest
 from aide import PROJET, lancer
 import stockage
 
-DEMO = PROJET / "demo" / "notes"
+DEMOS = [PROJET / "demo" / "notes", PROJET / "demo" / "notes-en"]
 
 
 class Demo(unittest.TestCase):
@@ -16,6 +16,11 @@ class Demo(unittest.TestCase):
         self.assertEqual(code, 0, erreurs)
 
     def test_liens_valables(self):
+        for demo in DEMOS:
+            with self.subTest(demo=demo.name):
+                self.verifier_liens(demo)
+
+    def verifier_liens(self, DEMO):
         titres = {}
         for chemin in stockage.parcourir(DEMO):
             meta, contenu = stockage.lire_note(DEMO, chemin)
@@ -26,6 +31,14 @@ class Demo(unittest.TestCase):
                 self.assertIn(cible.strip().casefold(), titres, f"lien vers une note absente : {cible}")
 
     def test_piles_connues(self):
+        for DEMO in DEMOS:
+            self.verifier_piles(DEMO)
+
+    def test_memes_notes_dans_les_deux_langues(self):
+        nombres = [len(list(stockage.parcourir(d))) for d in DEMOS]
+        self.assertEqual(nombres[0], nombres[1])
+
+    def verifier_piles(self, DEMO):
         piles = json.loads((DEMO / "_piles.json").read_text(encoding="utf-8"))["piles"]
         carnets = {d.name for d in DEMO.iterdir() if d.is_dir()}
         for pile in piles:

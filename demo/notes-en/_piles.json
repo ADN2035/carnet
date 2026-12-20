@@ -1,0 +1,32 @@
+{
+  "piles": [
+    {
+      "nom": "Open now",
+      "carnets": [
+        "Journal",
+        "Inbox"
+      ]
+    },
+    {
+      "nom": "Workshop",
+      "carnets": [
+        "Projects",
+        "Ideas"
+      ]
+    },
+    {
+      "nom": "Research",
+      "carnets": [
+        "Concepts",
+        "Readings",
+        "Maths"
+      ]
+    },
+    {
+      "nom": "Tools",
+      "carnets": [
+        "Modèles"
+      ]
+    }
+  ]
+}

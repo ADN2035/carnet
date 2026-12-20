@@ -13,7 +13,7 @@ Le code est en français (noms de variables, de fonctions, de classes CSS, comme
 - **Rédiger pour l'utilisateur** : lire d'abord quelques-unes de ses notes sur le sujet pour reprendre son style et ses idées ; dire quelles notes ont servi (titre et chemin). Relier les notes existantes avec `[[ ]]` plutôt que recopier.
 - **Ne pas modifier ni supprimer** de notes sans que l'utilisateur le demande. Ne jamais les envoyer à un service extérieur.
 - Une note créée à la main apparaît dans l'app sans redémarrer. Un fichier sans en-tête est accepté : titre = premier `# Titre` ou nom du fichier, carnet = dossier.
-- `notes/` n'est **jamais** dans ce dépôt (`.gitignore`). Les notes d'exemple sont dans `demo/notes/` (toutes inventées).
+- `notes/` n'est **jamais** dans ce dépôt (`.gitignore`). Les notes d'exemple sont dans `demo/notes/` (français) et `demo/notes-en/` (anglais), toutes inventées ; la démo prend celles de la langue de l'interface. Les deux jeux gardent les mêmes notes et les mêmes liens.
 
 ## Format d'une note
 
@@ -52,7 +52,7 @@ Contenu en Markdown…
 | `app/liens.js` | `Liens` : liens, rétroliens, mentions, apparentées (TF-IDF), `proches()` (marge qui murmure), données du graphe |
 | `app/graphe.js` | `Graphe` : graphe de forces sur `<canvas>` |
 | `app/depot-github.js` | Version en ligne : `DepotGithub`, portage de `Index` et `stockage.py` sur l'API GitHub ; mode démo (faux GitHub nourri par `demo.json`) |
-| `app/demo.json` | Notes d'exemple empaquetées (générées par `scripts/construire_demo.py` depuis `demo/notes/`) |
+| `app/demo.json`, `app/demo-en.json` | Notes d'exemple empaquetées (générées par `scripts/construire_demo.py` depuis `demo/notes/` et `demo/notes-en/`) |
 | `import_evernote.py` | Import des `.enex` (ENML → Markdown, pièces jointes, sans doublon) |
 | `importer_markdown.py` | Import d'un dossier `.md` / `.txt` (Obsidian, Notion, Bear…), copié sans toucher aux originaux |
 | `importer_depot.py` | Boîte de dépôt Google Drive « Carnet - à importer » (les fichiers importés vont dans `_importés/`) |
@@ -80,7 +80,7 @@ Contenu en Markdown…
 - **Ouvrir une note ne la réécrit jamais.** Rendre puis relire chaque note doit redonner exactement le même texte, et une deuxième relecture ne plus rien changer. Toute modification de `markdown.js` doit le préserver (forme d'origine gardée dans des attributs `data-` : puces, numéros, retraits, lignes vides, séparateurs).
 - **Mêmes règles à deux endroits** : `serveur.py` + `stockage.py` ⇄ `depot-github.js` (format, API, carnets, corbeille) ; `liens.js` ⇄ `export_gemini.py` (résolution des liens, rétroliens, TF-IDF). Modifier l'un, reporter dans l'autre, comparer les sorties.
 - **Rien n'est effacé définitivement** (corbeille) ; **rien n'est relié tout seul** (les boutons « Relier » n'agissent que sur un clic, et seulement sur la ligne concernée).
-- Après une modification de `demo/notes/`, relancer `python3 scripts/construire_demo.py`.
+- Après une modification de `demo/notes/` ou `demo/notes-en/` (à garder pareilles), relancer `python3 scripts/construire_demo.py`.
 
 ## Conventions
 
@@ -102,7 +102,7 @@ Contenu en Markdown…
 python3 serveur.py                         # http://localhost:8765, notes dans notes/
 python3 serveur.py --port 8766 --dossier demo/notes   # essayer sur les notes d'exemple (ou une copie)
 python3 -B -m unittest discover -s tests -v           # tests
-python3 scripts/construire_demo.py         # reconstruit app/demo.json
+python3 scripts/construire_demo.py         # reconstruit app/demo.json et app/demo-en.json
 python3 import_evernote.py <fichier.enex> --essai     # import Evernote sans rien écrire
 python3 importer_markdown.py <dossier> --essai        # import d'un dossier Markdown sans rien écrire
 python3 export_gemini.py --essai           # ce que l'export pour Gemini écrirait

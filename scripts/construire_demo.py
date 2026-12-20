@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Rassemble les notes d'exemple (demo/notes/) dans app/demo.json, que lit la démo en ligne.
+"""Rassemble les notes d'exemple dans app/demo.json (demo/notes/, en français) et app/demo-en.json
+(demo/notes-en/, en anglais), que lit la démo en ligne selon la langue de l'interface.
 
-    python3 scripts/construire_demo.py           # écrit app/demo.json
-    python3 scripts/construire_demo.py --verifier  # erreur si app/demo.json n'est pas à jour
+    python3 scripts/construire_demo.py           # écrit les deux fichiers
+    python3 scripts/construire_demo.py --verifier  # erreur si l'un n'est pas à jour
 
 Bibliothèque standard uniquement.
 """
@@ -14,11 +15,13 @@ import unicodedata
 from pathlib import Path
 
 PROJET = Path(__file__).resolve().parent.parent
-SOURCE = PROJET / "demo" / "notes"
-CIBLE = PROJET / "app" / "demo.json"
+DEMOS = [
+    (PROJET / "demo" / "notes", PROJET / "app" / "demo.json"),
+    (PROJET / "demo" / "notes-en", PROJET / "app" / "demo-en.json"),
+]
 
 
-def contenu_demo():
+def contenu_demo(SOURCE):
     fichiers = {}
     for chemin in sorted(SOURCE.rglob("*")):
         relatif = chemin.relative_to(SOURCE).as_posix()
@@ -33,14 +36,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--verifier", action="store_true", help="vérifie sans écrire")
     args = parser.parse_args()
-    texte = contenu_demo()
-    if args.verifier:
-        if not CIBLE.exists() or CIBLE.read_text(encoding="utf-8") != texte:
-            print("app/demo.json n'est pas à jour : lancez python3 scripts/construire_demo.py", file=sys.stderr)
-            return 1
-        return 0
-    CIBLE.write_text(texte, encoding="utf-8")
-    print(f"{CIBLE.relative_to(PROJET)} : {len(json.loads(texte))} fichiers")
+    for source, cible in DEMOS:
+        texte = contenu_demo(source)
+        if args.verifier:
+            if not cible.exists() or cible.read_text(encoding="utf-8") != texte:
+                print(f"{cible.relative_to(PROJET)} n'est pas à jour : lancez python3 scripts/construire_demo.py", file=sys.stderr)
+                return 1
+            continue
+        cible.write_text(texte, encoding="utf-8")
+        print(f"{cible.relative_to(PROJET)} : {len(json.loads(texte))} fichiers")
     return 0
 
 

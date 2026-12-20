@@ -28,7 +28,7 @@ Options:
 ```bash
 python3 serveur.py --port 9000                 # another port
 python3 serveur.py --dossier ~/Documents/notes  # keep your notes elsewhere
-python3 serveur.py --dossier demo/notes         # look around with the sample notes
+python3 serveur.py --dossier demo/notes-en      # look around with the sample notes (demo/notes in French)
 ```
 
 The server only listens on `127.0.0.1`: nothing on your network can reach it.
