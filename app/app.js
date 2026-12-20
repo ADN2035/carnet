@@ -38,6 +38,11 @@ const DELAI_SAUVEGARDE = 600;
 const DELAI_RECHERCHE = 250;
 
 /* ---------- Références DOM ---------- */
+// Langue de l'interface : chaque texte passe par tx() (voir langue.js). Les textes fixes de la page d'abord.
+Langue.traduirePage();
+const tx = Langue.t;
+const txn = Langue.tn;
+
 const el = {
   app: document.querySelector('.app'),
   voile: document.getElementById('voile'),
@@ -192,7 +197,9 @@ let invite = null;            // question du jour sur l'accueil : { texte, id }
 /* ---------- Échanges avec le serveur ---------- */
 
 async function api(methode, chemin, corps, options = {}) {
-  if (EN_LIGNE) return DepotGithub.api(methode, chemin, corps);
+  if (EN_LIGNE) {
+    try { return await DepotGithub.api(methode, chemin, corps); } catch (e) { e.message = tx(e.message); throw e; }
+  }
   const init = { method: methode, headers: {}, keepalive: options.keepalive };
   if (corps !== undefined) {
     init.headers['Content-Type'] = 'application/json';
@@ -201,7 +208,7 @@ async function api(methode, chemin, corps, options = {}) {
   const reponse = await fetch(chemin, init);
   let donnees = null;
   try { donnees = await reponse.json(); } catch { /* réponse vide */ }
-  if (!reponse.ok) throw new Error(donnees?.erreur || `Erreur ${reponse.status}`);
+  if (!reponse.ok) throw new Error(tx(donnees?.erreur) || tx('Erreur {0}', reponse.status));
   return donnees;
 }
 
@@ -216,16 +223,16 @@ async function televerser(fichier) {
     body: fichier,
   });
   const donnees = await reponse.json().catch(() => null);
-  if (!reponse.ok) throw new Error(donnees?.erreur || `Erreur ${reponse.status}`);
+  if (!reponse.ok) throw new Error(tx(donnees?.erreur) || tx('Erreur {0}', reponse.status));
   return donnees;
 }
 
 /* ---------- Utilitaires ---------- */
 
-const formatHeure = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' });
-const formatJour = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' });
-const formatJourAnnee = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
-const formatLong = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+const formatHeure = new Intl.DateTimeFormat(Langue.locale, { hour: '2-digit', minute: '2-digit' });
+const formatJour = new Intl.DateTimeFormat(Langue.locale, { day: 'numeric', month: 'short' });
+const formatJourAnnee = new Intl.DateTimeFormat(Langue.locale, { day: 'numeric', month: 'short', year: 'numeric' });
+const formatLong = new Intl.DateTimeFormat(Langue.locale, { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
 function dateCourte(iso) {
   if (!iso) return '';
@@ -290,11 +297,11 @@ function ecrireStockage(cle, objet, date, max = 400) {
 
 // ∴ qui pense : les trois points tournent pendant que l'app travaille, avec un verbe de chercheur.
 const VERBES_PENSEE = {
-  rassembler: 'je rassemble…',
-  chercher: 'je cherche…',
-  relier: 'je relie…',
-  deduire: 'je déduis…',
-  envoyer: 'j\u2019envoie…',
+  rassembler: tx('je rassemble…'),
+  chercher: tx('je cherche…'),
+  relier: tx('je relie…'),
+  deduire: tx('je déduis…'),
+  envoyer: tx("j'envoie…"),
 };
 const travaux = new Map();
 let minuteurPensee = null;
@@ -341,7 +348,7 @@ function secherEncre() {
 /** Une bulle avec un bouton « Annuler », plutôt qu'une question avant d'agir. */
 function afficherAnnulation(message, annuler) {
   clearTimeout(minuteurAlerte);
-  const bouton = creer('button', 'alerte-action', 'Annuler');
+  const bouton = creer('button', 'alerte-action', tx('Annuler'));
   bouton.type = 'button';
   bouton.addEventListener('click', () => {
     el.alerte.hidden = true;
@@ -351,6 +358,11 @@ function afficherAnnulation(message, annuler) {
   el.alerte.classList.add('info');
   el.alerte.hidden = false;
   minuteurAlerte = setTimeout(() => { el.alerte.hidden = true; }, 7000);
+}
+
+/** Le titre d'une note tel qu'on l'affiche : « Sans titre » (dans la langue de l'interface) s'il est vide. */
+function titreAffiche(titre) {
+  return !titre || titre === 'Sans titre' ? tx('Sans titre') : titre;
 }
 
 function creer(balise, classe, texte) {
@@ -396,7 +408,7 @@ function confirmer({ titre, texte, bouton, danger = true }) {
   });
 }
 
-function saisir({ titre, libelle, valeur = '', bouton = 'Valider' }) {
+function saisir({ titre, libelle, valeur = '', bouton = tx('Valider') }) {
   el.saisieTitre.textContent = titre;
   el.saisieLibelle.textContent = libelle;
   el.saisieValeur.value = valeur;
@@ -526,7 +538,7 @@ function elementsTags(niveau, profondeur = 0) {
       bascule.type = 'button';
       bascule.dataset.basculeTag = noeud.chemin.toLowerCase();
       bascule.setAttribute('aria-expanded', String(!replie));
-      bascule.setAttribute('aria-label', `${replie ? 'Déplier' : 'Replier'} le tag « ${noeud.chemin} »`);
+      bascule.setAttribute('aria-label', tx(replie ? 'Déplier le tag « {0} »' : 'Replier le tag « {0} »', noeud.chemin));
       ligne.append(bascule);
     } else if (profondeur || [...niveau.values()].some((n) => n.enfants.size)) {
       ligne.append(creer('span', 'nav-bascule-vide'));
@@ -580,7 +592,7 @@ function elementCarnet({ nom, nombre }) {
     donnees: { vue: 'carnet', valeur: nom, carnet: nom },
   });
   bouton.draggable = true;
-  li.append(bouton, boutonMenu('carnet', nom, `Options du carnet « ${nom} »`));
+  li.append(bouton, boutonMenu('carnet', nom, tx('Options du carnet « {0} »', nom)));
   return li;
 }
 
@@ -613,19 +625,19 @@ function afficherNavigation() {
     bascule.type = 'button';
     bascule.dataset.basculePile = pile.nom;
     bascule.setAttribute('aria-expanded', String(!repliee));
-    bascule.setAttribute('aria-label', `${repliee ? 'Déplier' : 'Replier'} la pile « ${pile.nom} »`);
+    bascule.setAttribute('aria-label', tx(repliee ? 'Déplier la pile « {0} »' : 'Replier la pile « {0} »', pile.nom));
     const bouton = elementNav({
       icone: '', nom: pile.nom, nombre: carnets.reduce((t, c) => t + c.nombre, 0),
       actif: vue.type === 'pile' && vue.valeur === pile.nom,
       donnees: { vue: 'pile', valeur: pile.nom, pile: pile.nom },
     });
     bouton.classList.add('nav-element-pile');
-    ligne.append(bascule, bouton, boutonMenu('pile', pile.nom, `Options de la pile « ${pile.nom} »`));
+    ligne.append(bascule, bouton, boutonMenu('pile', pile.nom, tx('Options de la pile « {0} »', pile.nom)));
     li.append(ligne);
     if (!repliee) {
       const sous = creer('ul', 'nav-liste nav-sous-liste');
       sous.append(...carnets.map(elementCarnet));
-      if (!carnets.length) sous.append(creer('li', 'nav-vide', 'Pile vide : glissez un carnet ici'));
+      if (!carnets.length) sous.append(creer('li', 'nav-vide', tx('Pile vide : glissez un carnet ici')));
       li.append(sous);
     }
     elementsCarnets.push(li);
@@ -634,7 +646,7 @@ function afficherNavigation() {
   if (sansCarnet) {
     const li = creer('li', 'nav-ligne');
     li.append(elementNav({
-      icone: '', nom: 'Sans carnet', nombre: sansCarnet,
+      icone: '', nom: tx('Sans carnet'), nombre: sansCarnet,
       actif: vue.type === 'carnet' && vue.valeur === '',
       donnees: { vue: 'carnet', valeur: '', carnet: '' },
     }));
@@ -645,11 +657,11 @@ function afficherNavigation() {
   // Tags, en arbre (« projet/livre » sous « projet »)
   const tags = compterTags();
   const arbre = arbreTags();
-  el.listeTags.replaceChildren(...(arbre.size ? elementsTags(arbre) : [creer('li', 'nav-vide', 'Aucun tag pour le moment')]));
+  el.listeTags.replaceChildren(...(arbre.size ? elementsTags(arbre) : [creer('li', 'nav-vide', tx('Aucun tag pour le moment'))]));
 
   // Choix du carnet dans la note, tags connus et filtre par tag
   const carnetChoisi = el.carnet.value;
-  const options = [new Option('Sans carnet', '')];
+  const options = [new Option(tx('Sans carnet'), '')];
   for (const pile of piles) {
     const groupe = document.createElement('optgroup');
     groupe.label = pile.nom;
@@ -667,7 +679,7 @@ function afficherNavigation() {
   el.carnet.value = noteActive ? noteActive.carnet : carnetChoisi;
   el.tagsConnus.replaceChildren(...tags.map(({ nom }) => new Option(nom)));
   const branches = tagsAPlat(arbre);
-  el.filtreTag.replaceChildren(new Option('Tous les tags', ''), ...branches.map(({ noeud, profondeur }) =>
+  el.filtreTag.replaceChildren(new Option(tx('Tous les tags'), ''), ...branches.map(({ noeud, profondeur }) =>
     new Option(`${'\u00a0\u00a0'.repeat(profondeur)}${profondeur ? '› ' : ''}${noeud.nom} (${noeud.nombre})`, noeud.chemin)));
   el.filtreTag.value = branches.some((b) => b.noeud.chemin === filtreTag) ? filtreTag : '';
   filtreTag = el.filtreTag.value;
@@ -710,7 +722,7 @@ function majVolets() {
   el.btnVoletCarnets.setAttribute('aria-pressed', String(volets.carnets));
   el.btnVoletListe.setAttribute('aria-pressed', String(volets.liste));
   el.btnEpinglerVolet.setAttribute('aria-pressed', String(volets.epingle));
-  const libelle = volets.epingle ? 'Ne plus garder ce volet ouvert' : 'Garder ce volet ouvert';
+  const libelle = tx(volets.epingle ? 'Ne plus garder ce volet ouvert' : 'Garder ce volet ouvert');
   el.btnEpinglerVolet.title = libelle;
   el.btnEpinglerVolet.setAttribute('aria-label', libelle);
   if (!petitEcran.matches) localStorage.setItem(CLE_VOLETS, JSON.stringify(volets));
@@ -744,11 +756,11 @@ function voletsOuverts() {
 function titreDeVue() {
   switch (vue.type) {
     case 'raccourcis': return 'Raccourcis';
-    case 'carnet': return vue.valeur || 'Sans carnet';
+    case 'carnet': return vue.valeur || tx('Sans carnet');
     case 'pile': return vue.valeur;
     case 'tag': return '# ' + vue.valeur;
     case 'corbeille': return 'Corbeille';
-    default: return 'Toutes les notes';
+    default: return tx('Toutes les notes');
   }
 }
 
@@ -805,12 +817,12 @@ function creerElementNote(note) {
   const titre = creer('h3', 'note-item-titre');
   if (note.epingle && vue.type !== 'corbeille') {
     const etoile = creer('span', 'etoile', '★');
-    etoile.title = 'Dans les raccourcis';
+    etoile.title = tx('Dans les raccourcis');
     etoile.setAttribute('aria-label', 'Raccourci');
     titre.append(etoile);
   }
   const texteTitre = creer('span', 'texte-titre');
-  texteSurligne(texteTitre, note.titre || 'Sans titre', recherche.termes);
+  texteSurligne(texteTitre, titreAffiche(note.titre), recherche.termes);
   titre.append(texteTitre);
 
   li.append(titre);
@@ -822,7 +834,7 @@ function creerElementNote(note) {
     texteSurligne(extrait, note.extrait, recherche.titres ? [] : recherche.termes);
     li.append(extrait);
   }
-  if (vue.type === 'corbeille') li.title = 'Supprimée le ' + dateLongue(note.supprime);
+  if (vue.type === 'corbeille') li.title = tx('Supprimée le {0}', dateLongue(note.supprime));
   return li;
 }
 
@@ -842,16 +854,16 @@ function afficherListe() {
   const liste = notesAffichees();
   el.titreVue.textContent = titreDeVue();
   const n = liste.length;
-  el.compteur.textContent = n === 0 ? '' : `${n} note${n > 1 ? 's' : ''}`;
+  el.compteur.textContent = n === 0 ? '' : txn(n, '{0} note', '{0} notes');
   el.listeNotes.replaceChildren(...liste.map(creerElementNote));
 
   let vide = '';
   if (n === 0) {
-    if (recherche.texte) vide = `Aucune note ne contient « ${recherche.texte} »${vue.type === 'toutes' && !filtreTag ? '' : ' dans cette vue'}.`;
-    else if (vue.type === 'corbeille') vide = 'La corbeille est vide.';
-    else if (vue.type === 'raccourcis') vide = 'Aucun raccourci. Cliquez sur ☆ dans une note pour l\'ajouter ici.';
-    else if (filtreTag) vide = 'Aucune note avec ce tag ici.';
-    else vide = 'Aucune note ici. Cliquez sur « Nouvelle note » pour commencer.';
+    if (recherche.texte) vide = tx(vue.type === 'toutes' && !filtreTag ? 'Aucune note ne contient « {0} ».' : 'Aucune note ne contient « {0} » dans cette vue.', recherche.texte);
+    else if (vue.type === 'corbeille') vide = tx('La corbeille est vide.');
+    else if (vue.type === 'raccourcis') vide = tx("Aucun raccourci. Cliquez sur ☆ dans une note pour l'ajouter ici.");
+    else if (filtreTag) vide = tx('Aucune note avec ce tag ici.');
+    else vide = tx('Aucune note ici. Cliquez sur « Nouvelle note » pour commencer.');
   }
   el.listeVide.textContent = vide;
   el.listeVide.hidden = n !== 0;
@@ -859,17 +871,17 @@ function afficherListe() {
   // Pastilles des filtres en cours
   const pastilles = [];
   if (recherche.texte) {
-    const p = creer('button', 'filtre-pastille', `« ${recherche.texte} »${recherche.titres ? ' (titres)' : ''}`);
+    const p = creer('button', 'filtre-pastille', `« ${recherche.texte} »${recherche.titres ? tx(' (titres)') : ''}`);
     p.type = 'button';
     p.dataset.retirer = 'recherche';
-    p.title = 'Effacer la recherche';
+    p.title = tx('Effacer la recherche');
     pastilles.push(p);
   }
   if (filtreTag) {
     const p = creer('button', 'filtre-pastille', '#' + filtreTag);
     p.type = 'button';
     p.dataset.retirer = 'tag';
-    p.title = 'Retirer le filtre de tag';
+    p.title = tx('Retirer le filtre de tag');
     pastilles.push(p);
   }
   el.filtresActifs.replaceChildren(...pastilles);
@@ -880,8 +892,8 @@ function afficherListe() {
 function afficherInfos() {
   const n = noteActive;
   const morceaux = [];
-  if (n.dansCorbeille) morceaux.push('Supprimée le ' + dateLongue(n.supprime));
-  morceaux.push('Créée le ' + dateLongue(n.cree), 'Modifiée le ' + dateLongue(n.modifie));
+  if (n.dansCorbeille) morceaux.push(tx('Supprimée le {0}', dateLongue(n.supprime)));
+  morceaux.push(tx('Créée le {0}', dateLongue(n.cree)), tx('Modifiée le {0}', dateLongue(n.modifie)));
   el.infosNote.replaceChildren(morceaux.join(' · '));
   if (n.url && /^https?:\/\//i.test(n.url)) {
     let hote = n.url;
@@ -891,7 +903,7 @@ function afficherInfos() {
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
     a.title = n.url;
-    el.infosNote.append(' · Source : ', a);
+    el.infosNote.append(tx(' · Source : '), a);
   }
 }
 
@@ -917,7 +929,7 @@ function afficherNote() {
   el.btnSource.hidden = corbeilleOuverte;
   majEpingle();
   el.btnSource.setAttribute('aria-pressed', 'false');
-  el.btnSource.querySelector('.libelle').textContent = 'Voir le Markdown';
+  el.btnSource.querySelector('.libelle').textContent = tx('Voir le Markdown');
   afficherInfos();
   Editeur.charger(n.contenu, {
     lecture: corbeilleOuverte,
@@ -934,8 +946,8 @@ function afficherNote() {
 function majEpingle() {
   const epingle = !!noteActive?.epingle;
   el.btnEpingle.setAttribute('aria-pressed', String(epingle));
-  el.btnEpingle.querySelector('.libelle').textContent = epingle ? 'Dans les raccourcis' : 'Ajouter aux raccourcis';
-  el.btnEpingle.title = epingle ? 'Retirer des raccourcis' : 'Ajouter aux raccourcis';
+  el.btnEpingle.querySelector('.libelle').textContent = tx(epingle ? 'Dans les raccourcis' : 'Ajouter aux raccourcis');
+  el.btnEpingle.title = tx(epingle ? 'Retirer des raccourcis' : 'Ajouter aux raccourcis');
 }
 
 /** Le titre s'écrit sur plusieurs lignes s'il le faut (grand titre). */
@@ -966,7 +978,7 @@ async function ouvrirNote(id) {
       noteActive = await api('GET', '/api/notes/' + encodeURIComponent(id));
     }
   } catch (e) {
-    afficherAlerte('Impossible d\'ouvrir la note : ' + e.message);
+    afficherAlerte(tx("Impossible d'ouvrir la note : {0}", e.message));
     return;
   }
   if (!noteActive.dansCorbeille) {
@@ -1124,7 +1136,7 @@ function modifications() {
 
 function programmerSauvegarde() {
   clearTimeout(minuteurSauvegarde);
-  afficherStatut('Modifications en cours…');
+  afficherStatut(tx('Modifications en cours…'));
   minuteurSauvegarde = setTimeout(() => enregistrerMaintenant(), DELAI_SAUVEGARDE);
 }
 
@@ -1134,7 +1146,7 @@ function enregistrerMaintenant(options = {}) {
   const note = noteActive;
   const changements = modifications();
   if (!changements) {
-    if (note && el.statut.textContent === 'Modifications en cours…') el.statut.textContent = '';
+    if (note && el.statut.textContent === tx('Modifications en cours…')) el.statut.textContent = '';
     return fileSauvegarde;
   }
   // On considère ces changements comme pris en compte tout de suite, pour ne pas les renvoyer.
@@ -1151,7 +1163,7 @@ function enregistrerMaintenant(options = {}) {
       encreEnAttente.push(lot);
       if (!(EN_LIGNE && DepotGithub.enAttente())) secherEncre();
       if (noteActive === note) {
-        afficherStatut('Enregistré à ' + formatHeure.format(new Date()));
+        afficherStatut(tx('Enregistré à {0}', formatHeure.format(new Date())));
         if (el.titre.value.trim() === '' && resultat.titre) el.titre.placeholder = resultat.titre;
         afficherInfos();
       }
@@ -1159,8 +1171,8 @@ function enregistrerMaintenant(options = {}) {
       afficherListe();
     } catch (e) {
       encreEnAttente.push(lot); // reste fraîche : pas encore à l'abri
-      if (noteActive === note) afficherStatut('Non enregistré : ' + e.message, false);
-      afficherAlerte('La note n\'a pas pu être enregistrée : ' + e.message);
+      if (noteActive === note) afficherStatut(tx('Non enregistré : {0}', e.message), false);
+      afficherAlerte(tx("La note n'a pas pu être enregistrée : {0}", e.message));
     }
   });
   return fileSauvegarde;
@@ -1207,7 +1219,7 @@ async function creerNote(imposees = {}) {
     }
     return note;
   } catch (e) {
-    afficherAlerte('Impossible de créer la note : ' + e.message);
+    afficherAlerte(tx('Impossible de créer la note : {0}', e.message));
     return null;
   }
 }
@@ -1220,12 +1232,12 @@ async function changerCarnet(id, carnet) {
     if (noteActive && noteActive.id === id) {
       noteActive.carnet = resultat.carnet;
       el.carnet.value = resultat.carnet;
-      el.statut.textContent = resultat.carnet ? `Déplacée dans « ${resultat.carnet} »` : 'Retirée de son carnet';
+      el.statut.textContent = resultat.carnet ? tx('Déplacée dans « {0} »', resultat.carnet) : tx('Retirée de son carnet');
     }
     afficherNavigation();
     afficherListe();
   } catch (e) {
-    afficherAlerte('Impossible de déplacer la note : ' + e.message);
+    afficherAlerte(tx('Impossible de déplacer la note : {0}', e.message));
     if (noteActive) el.carnet.value = noteActive.carnet;
   }
 }
@@ -1271,9 +1283,9 @@ async function supprimerNoteActive() {
     afficherListe();
     if (suivante) await ouvrirNote(suivante);
     else fermerNote();
-    afficherAnnulation(`« ${titre} » est dans la corbeille.`, () => annulerSuppression(id));
+    afficherAnnulation(tx('« {0} » est dans la corbeille.', titre), () => annulerSuppression(id));
   } catch (e) {
-    afficherAlerte('Impossible de supprimer la note : ' + e.message);
+    afficherAlerte(tx('Impossible de supprimer la note : {0}', e.message));
   } finally {
     el.note.classList.remove('se-replie');
   }
@@ -1290,7 +1302,7 @@ async function annulerSuppression(id) {
     afficherListe();
     await ouvrirNoteParId(note.id);
   } catch (e) {
-    afficherAlerte('Impossible de remettre la note : ' + e.message);
+    afficherAlerte(tx('Impossible de remettre la note : {0}', e.message));
   }
 }
 
@@ -1315,9 +1327,9 @@ async function restaurerNoteActive() {
     afficherListe();
     if (suivante) await ouvrirNote(suivante);
     else fermerNote();
-    afficherAlerte(`« ${note.titre} » est restaurée${note.carnet ? ` dans « ${note.carnet} »` : ''}.`, 'info');
+    afficherAlerte(note.carnet ? tx('« {0} » est restaurée dans « {1} ».', note.titre, note.carnet) : tx('« {0} » est restaurée.', note.titre), 'info');
   } catch (e) {
-    afficherAlerte('Impossible de restaurer la note : ' + e.message);
+    afficherAlerte(tx('Impossible de restaurer la note : {0}', e.message));
   }
 }
 
@@ -1336,7 +1348,7 @@ async function rechargerApresCarnet() {
 }
 
 async function nouveauCarnet() {
-  const nom = await saisir({ titre: 'Nouveau carnet', libelle: 'Nom du carnet', bouton: 'Créer' });
+  const nom = await saisir({ titre: tx('Nouveau carnet'), libelle: tx('Nom du carnet'), bouton: tx('Créer') });
   if (!nom) return;
   try {
     const carnet = await api('POST', '/api/carnets', { nom, pile: vue.type === 'pile' ? vue.valeur : null });
@@ -1348,14 +1360,14 @@ async function nouveauCarnet() {
 }
 
 async function renommerCarnet(ancien) {
-  const nom = await saisir({ titre: 'Renommer le carnet', libelle: 'Nouveau nom', valeur: ancien, bouton: 'Renommer' });
+  const nom = await saisir({ titre: tx('Renommer le carnet'), libelle: tx('Nouveau nom'), valeur: ancien, bouton: tx('Renommer') });
   if (!nom || nom === ancien) return;
   await enregistrerMaintenant();
   try {
     const resultat = await api('PUT', '/api/carnets/' + encodeURIComponent(ancien), { nom });
     if (vue.type === 'carnet' && vue.valeur === ancien) vue.valeur = resultat.nom;
     await rechargerApresCarnet();
-    afficherAlerte(`Carnet renommé en « ${resultat.nom} ».`, 'info');
+    afficherAlerte(tx('Carnet renommé en « {0} ».', resultat.nom), 'info');
   } catch (e) {
     afficherAlerte(e.message);
   }
@@ -1364,11 +1376,11 @@ async function renommerCarnet(ancien) {
 async function supprimerCarnet(nom) {
   const nombre = notes.filter((n) => n.carnet === nom).length;
   const ok = await confirmer({
-    titre: `Supprimer le carnet « ${nom} » ?`,
+    titre: tx('Supprimer le carnet « {0} » ?', nom),
     texte: nombre
-      ? `Ses ${nombre} note${nombre > 1 ? 's' : ''} iront dans la corbeille, d'où vous pourrez les restaurer.`
-      : 'Ce carnet est vide.',
-    bouton: 'Supprimer le carnet',
+      ? txn(nombre, "Sa note ira dans la corbeille, d'où vous pourrez la restaurer.", "Ses {0} notes iront dans la corbeille, d'où vous pourrez les restaurer.")
+      : tx('Ce carnet est vide.'),
+    bouton: tx('Supprimer le carnet'),
   });
   if (!ok) return;
   await enregistrerMaintenant();
@@ -1377,7 +1389,7 @@ async function supprimerCarnet(nom) {
     if (noteActive && noteActive.carnet === nom) fermerNote();
     if (vue.type === 'carnet' && vue.valeur === nom) vue = { type: 'toutes', valeur: null };
     await rechargerApresCarnet();
-    afficherAlerte(`Carnet « ${nom} » supprimé${nombre ? ' : ses notes sont dans la corbeille' : ''}.`, 'info');
+    afficherAlerte(tx(nombre ? 'Carnet « {0} » supprimé : ses notes sont dans la corbeille.' : 'Carnet « {0} » supprimé.', nom), 'info');
   } catch (e) {
     afficherAlerte(e.message);
   }
@@ -1389,7 +1401,7 @@ async function enregistrerPiles(nouvelles) {
   try {
     piles = (await api('PUT', '/api/piles', { piles: nouvelles })).piles;
   } catch (e) {
-    afficherAlerte('Impossible d\'enregistrer les piles : ' + e.message);
+    afficherAlerte(tx("Impossible d'enregistrer les piles : {0}", e.message));
   }
   if (vue.type === 'pile' && !piles.some((p) => p.nom === vue.valeur)) vue = { type: 'toutes', valeur: null };
   afficherNavigation();
@@ -1418,27 +1430,27 @@ async function rangerCarnet(carnet, nomPile) {
 
 async function deplacerCarnetVersPile(carnet) {
   const actuelle = pileDuCarnet(carnet)?.nom || '';
-  const choix = await choisirPile({ titre: `Ranger le carnet « ${carnet} »`, actuelle });
+  const choix = await choisirPile({ titre: tx('Ranger le carnet « {0} »', carnet), actuelle });
   if (choix === null || choix === actuelle) return;
   await rangerCarnet(carnet, choix);
 }
 
 async function nouvellePile() {
-  const nom = await saisir({ titre: 'Nouvelle pile', libelle: 'Nom de la pile (elle regroupe des carnets)', bouton: 'Créer' });
+  const nom = await saisir({ titre: tx('Nouvelle pile'), libelle: tx('Nom de la pile (elle regroupe des carnets)'), bouton: tx('Créer') });
   if (!nom) return;
   if (piles.some((p) => p.nom.toLowerCase() === nom.toLowerCase())) {
-    afficherAlerte(`La pile « ${nom} » existe déjà.`);
+    afficherAlerte(tx('La pile « {0} » existe déjà.', nom));
     return;
   }
   await enregistrerPiles([...piles, { nom, carnets: [] }]);
-  afficherAlerte(`Pile « ${nom} » créée. Glissez-y des carnets, ou utilisez le menu ⋯ d'un carnet.`, 'info');
+  afficherAlerte(tx("Pile « {0} » créée. Glissez-y des carnets, ou utilisez le menu ⋯ d'un carnet.", nom), 'info');
 }
 
 async function renommerPile(ancien) {
-  const nom = await saisir({ titre: 'Renommer la pile', libelle: 'Nouveau nom', valeur: ancien, bouton: 'Renommer' });
+  const nom = await saisir({ titre: tx('Renommer la pile'), libelle: tx('Nouveau nom'), valeur: ancien, bouton: tx('Renommer') });
   if (!nom || nom === ancien) return;
   if (piles.some((p) => p.nom !== ancien && p.nom.toLowerCase() === nom.toLowerCase())) {
-    afficherAlerte(`La pile « ${nom} » existe déjà.`);
+    afficherAlerte(tx('La pile « {0} » existe déjà.', nom));
     return;
   }
   if (pilesRepliees.delete(ancien)) { pilesRepliees.add(nom); memoriserReplis(); }
@@ -1450,9 +1462,9 @@ async function supprimerPile(nom) {
   const pile = piles.find((p) => p.nom === nom);
   const n = pile?.carnets.length || 0;
   const ok = await confirmer({
-    titre: `Supprimer la pile « ${nom} » ?`,
-    texte: n ? `Ses ${n} carnet${n > 1 ? 's' : ''} et leurs notes restent : ils passent simplement hors pile.` : 'Cette pile est vide.',
-    bouton: 'Supprimer la pile',
+    titre: tx('Supprimer la pile « {0} » ?', nom),
+    texte: n ? txn(n, 'Son carnet et ses notes restent : il passe simplement hors pile.', 'Ses {0} carnets et leurs notes restent : ils passent simplement hors pile.') : tx('Cette pile est vide.'),
+    bouton: tx('Supprimer la pile'),
   });
   if (!ok) return;
   await enregistrerPiles(piles.filter((p) => p.nom !== nom));
@@ -1472,9 +1484,9 @@ function memoriserReplis() {
 function choisirPile({ titre, actuelle }) {
   el.choixTitre.textContent = titre;
   el.choixPile.replaceChildren(
-    new Option('Hors pile', ''),
+    new Option(tx('Hors pile'), ''),
     ...piles.map((p) => new Option(p.nom, p.nom)),
-    new Option('Nouvelle pile…', NOUVELLE_PILE),
+    new Option(tx('Nouvelle pile…'), NOUVELLE_PILE),
   );
   el.choixPile.value = actuelle;
   el.choixNouvelle.value = '';
@@ -1494,21 +1506,21 @@ function choisirPile({ titre, actuelle }) {
 
 const ACTIONS_MENU = {
   carnet: [
-    ['renommer-carnet', 'Renommer…'],
-    ['ranger-carnet', 'Ranger dans une pile…'],
-    ['supprimer-carnet', 'Supprimer le carnet…', true],
+    ['renommer-carnet', tx('Renommer…')],
+    ['ranger-carnet', tx('Ranger dans une pile…')],
+    ['supprimer-carnet', tx('Supprimer le carnet…'), true],
   ],
   pile: [
-    ['renommer-pile', 'Renommer la pile…'],
-    ['supprimer-pile', 'Supprimer la pile…', true],
+    ['renommer-pile', tx('Renommer la pile…')],
+    ['supprimer-pile', tx('Supprimer la pile…'), true],
   ],
   ajout: [
-    ['nouveau-carnet', 'Nouveau carnet…'],
-    ['nouvelle-pile', 'Nouvelle pile…'],
+    ['nouveau-carnet', tx('Nouveau carnet…')],
+    ['nouvelle-pile', tx('Nouvelle pile…')],
   ],
   nouvelle: [
-    ['depuis-modele', 'Nouvelle note depuis un modèle…'],
-    ['note-du-jour', 'Note du jour'],
+    ['depuis-modele', tx('Nouvelle note depuis un modèle…')],
+    ['note-du-jour', tx('Note du jour')],
   ],
 };
 let cibleMenu = null;
@@ -1567,7 +1579,7 @@ async function lancerRecherche() {
       if (numero !== numeroRecherche) return; // une recherche plus récente est partie (ou effacée)
       encours.resultats = resultats;
     } catch (e) {
-      afficherAlerte('La recherche a échoué : ' + e.message);
+      afficherAlerte(tx('La recherche a échoué : {0}', e.message));
       return;
     }
   }
@@ -1669,9 +1681,9 @@ async function ouvrirLien(cible) {
   const titre = cible.split('#')[0].trim();
   if (!titre) return;
   const ok = await confirmer({
-    titre: 'Cette note n\'existe pas encore',
-    texte: `Aucune note ne s'appelle « ${titre} ». La créer maintenant ?`,
-    bouton: 'Créer la note',
+    titre: tx("Cette note n'existe pas encore"),
+    texte: tx("Aucune note ne s'appelle « {0} ». La créer maintenant ?", titre),
+    bouton: tx('Créer la note'),
     danger: false,
   });
   if (ok) await creerNote({ titre, carnet: noteActive?.carnet ?? '' });
@@ -1693,19 +1705,19 @@ function sectionLiens(cle, titre, elements, action, vide, aide) {
   const liste = creer('ul', 'liens-liste');
   for (const e of elements) {
     const li = creer('li', 'liens-element');
-    const ouvrir = creer('button', 'liens-titre', e.titre || 'Sans titre');
+    const ouvrir = creer('button', 'liens-titre', titreAffiche(e.titre));
     ouvrir.type = 'button';
     ouvrir.dataset.ouvrir = e.id;
     li.append(ouvrir);
     if (e.contexte) li.append(creer('p', 'liens-contexte', e.contexte));
     if (action) {
-      const bouton = creer('button', 'btn btn-secondaire btn-petit', 'Relier');
+      const bouton = creer('button', 'btn btn-secondaire btn-petit', tx('Relier'));
       bouton.type = 'button';
       bouton.dataset.relier = action;
       bouton.dataset.id = e.id;
       bouton.title = action === 'mention'
-        ? `Transformer la mention en lien [[ ]] dans « ${e.titre} »`
-        : `Ajouter un lien vers « ${e.titre} » à la fin de cette note`;
+        ? tx('Transformer la mention en lien [[ ]] dans « {0} »', e.titre)
+        : tx('Ajouter un lien vers « {0} » à la fin de cette note', e.titre);
       li.append(bouton);
     }
     liste.append(li);
@@ -1723,20 +1735,20 @@ function afficherPanneauLiens() {
   }
   panneau.hidden = false;
   if (!contenus || !Liens.etat.notes.has(n.id)) {
-    panneau.replaceChildren(creer('p', 'liens-vide', 'Recherche des liens…'));
+    panneau.replaceChildren(creer('p', 'liens-vide', tx('Recherche des liens…')));
     return;
   }
   // Un titre avec [ ] | ou # ne peut pas servir de lien [[ ]] : pas de bouton « Relier » vers lui.
   const titreLiable = !/[[\]|#]/.test(n.titre);
   panneau.replaceChildren(
     murmure(),
-    sectionLiens('retroliens', '∵ parce que', Liens.retroliens(n.id), null,
-      'Aucune note ne mène à celle-ci. Tapez [[ dans une autre note pour en créer.', 'Les notes qui mènent à celle-ci (rétroliens)'),
-    sectionLiens('suites', '∴ donc', Liens.suites(n.id), null,
-      'Cette note ne mène encore à aucune autre. Tapez [[ pour relier une idée.', 'Les notes vers lesquelles celle-ci mène (ses liens [[ ]])'),
-    sectionLiens('mentions', 'Mentions non liées', titreLiable ? Liens.mentionsNonLiees(n.id) : [], 'mention', 'Aucune autre note ne cite ce titre.'),
-    sectionLiens('apparentees', 'Notes apparentées', Liens.apparentees(n.id).filter((a) => !/[[\]|#]/.test(a.titre)), 'apparentee',
-      'Aucune note proche trouvée (calculé sur cet appareil, d\'après les mots en commun).'),
+    sectionLiens('retroliens', tx('∵ parce que'), Liens.retroliens(n.id), null,
+      tx('Aucune note ne mène à celle-ci. Tapez [[ dans une autre note pour en créer.'), tx('Les notes qui mènent à celle-ci (rétroliens)')),
+    sectionLiens('suites', tx('∴ donc'), Liens.suites(n.id), null,
+      tx('Cette note ne mène encore à aucune autre. Tapez [[ pour relier une idée.'), tx('Les notes vers lesquelles celle-ci mène (ses liens [[ ]])')),
+    sectionLiens('mentions', tx('Mentions non liées'), titreLiable ? Liens.mentionsNonLiees(n.id) : [], 'mention', tx('Aucune autre note ne cite ce titre.')),
+    sectionLiens('apparentees', tx('Notes apparentées'), Liens.apparentees(n.id).filter((a) => !/[[\]|#]/.test(a.titre)), 'apparentee',
+      tx("Aucune note proche trouvée (calculé sur cet appareil, d'après les mots en commun).")),
   );
 }
 
@@ -1750,7 +1762,7 @@ async function relierMention(id) {
     const autre = await api('GET', '/api/notes/' + encodeURIComponent(id));
     const position = Liens.trouverMention(autre.contenu, cible.titre);
     if (position < 0) {
-      afficherAlerte(`La mention n'a pas été retrouvée dans « ${autre.titre} ».`);
+      afficherAlerte(tx("La mention n'a pas été retrouvée dans « {0} ».", autre.titre));
       return;
     }
     const trouve = autre.contenu.substr(position, cible.titre.length);
@@ -1760,9 +1772,9 @@ async function relierMention(id) {
     remplacerResume({ ...resultat, contenu });
     reconstruireLiens(true);
     afficherListe();
-    afficherAlerte(`« ${autre.titre} » pointe maintenant vers cette note.`, 'info');
+    afficherAlerte(tx('« {0} » pointe maintenant vers cette note.', autre.titre), 'info');
   } catch (e) {
-    afficherAlerte('Impossible de relier les notes : ' + e.message);
+    afficherAlerte(tx('Impossible de relier les notes : {0}', e.message));
   }
 }
 
@@ -1773,8 +1785,8 @@ function relierApparentee(id) {
   const lien = `[[${autre.titre}]]`;
   const lignes = Editeur.contenu().replace(/\s+$/, '').split('\n');
   const derniere = lignes[lignes.length - 1];
-  if (/^Voir aussi\s?:/.test(derniere)) lignes[lignes.length - 1] = derniere + ', ' + lien;
-  else lignes.push('', 'Voir aussi : ' + lien);
+  if (/^(Voir aussi\s?|See also):/.test(derniere)) lignes[lignes.length - 1] = derniere + ', ' + lien;
+  else lignes.push('', tx('Voir aussi : ') + lien);
   const curseur = Editeur.positionCurseur();
   Editeur.remplacerContenu(lignes.join('\n').replace(/^\n+/, ''));
   const cible = curseur === null ? null : Editeur.plageA(curseur);
@@ -1838,16 +1850,16 @@ function majMurmure() {
   }
   boite.replaceChildren(...trouvees.map((t) => {
     const ligne = creer('p', 'murmure-ligne');
-    const ouvrir = creer('button', 'murmure-titre', t.titre || 'Sans titre');
+    const ouvrir = creer('button', 'murmure-titre', titreAffiche(t.titre));
     ouvrir.type = 'button';
     ouvrir.dataset.ouvrir = t.id;
-    ouvrir.title = 'Ouvrir cette note';
+    ouvrir.title = tx('Ouvrir cette note');
     const relier = creer('button', 'murmure-relier', 'relier');
     relier.type = 'button';
     relier.dataset.relier = 'murmure';
     relier.dataset.id = t.id;
-    relier.title = `Ajouter un lien vers « ${t.titre} » à la fin de cette note`;
-    ligne.append(creer('span', 'murmure-donc', '∴ ça rappelle '), ouvrir, ' ', relier);
+    relier.title = tx('Ajouter un lien vers « {0} » à la fin de cette note', t.titre);
+    ligne.append(creer('span', 'murmure-donc', tx('∴ ça rappelle ')), ouvrir, ' ', relier);
     return ligne;
   }));
   boite.classList.remove('visible');
@@ -1870,9 +1882,9 @@ async function proposerMajLiens(note, ancien) {
   if (!sources.length) return;
   const n = sources.length;
   const ok = await confirmer({
-    titre: 'Mettre à jour les liens ?',
-    texte: `${n} note${n > 1 ? 's pointent' : ' pointe'} vers « ${ancien} ». Les faire pointer vers « ${note.titre} » ?`,
-    bouton: 'Mettre à jour',
+    titre: tx('Mettre à jour les liens ?'),
+    texte: txn(n, '{0} note pointe vers « {1} ». La faire pointer vers « {2} » ?', '{0} notes pointent vers « {1} ». Les faire pointer vers « {2} » ?', ancien, note.titre),
+    bouton: tx('Mettre à jour'),
     danger: false,
   });
   if (!ok) return;
@@ -1886,12 +1898,12 @@ async function proposerMajLiens(note, ancien) {
       remplacerResume({ ...resultat, contenu });
       faits++;
     } catch (e) {
-      afficherAlerte('Un lien n\'a pas pu être mis à jour : ' + e.message);
+      afficherAlerte(tx("Un lien n'a pas pu être mis à jour : {0}", e.message));
     }
   }
   reconstruireLiens(true);
   afficherListe();
-  if (faits) afficherAlerte(`${faits} note${faits > 1 ? 's' : ''} mise${faits > 1 ? 's' : ''} à jour.`, 'info');
+  if (faits) afficherAlerte(txn(faits, '{0} note mise à jour.', '{0} notes mises à jour.'), 'info');
 }
 
 el.panneauLiens.addEventListener('click', (e) => {
@@ -1925,7 +1937,7 @@ function dateDuJour() {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-const formatJourLong = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const formatJourLong = new Intl.DateTimeFormat(Langue.locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
 /** Remplace {{date}}, {{date-longue}}, {{heure}} et {{titre}} dans le texte d'un modèle. */
 function remplirVariables(texte, titre) {
@@ -1970,14 +1982,21 @@ async function noteDuJour() {
     }
     await creerNote({ titre, contenu, tags, carnet });
   } catch (e) {
-    afficherAlerte('Impossible de créer la note du jour : ' + e.message);
+    afficherAlerte(tx('Impossible de créer la note du jour : {0}', e.message));
   }
 }
 
-const MODELE_EXEMPLE = `## {{date-longue}}
+const MODELE_EXEMPLE = Langue.code === 'fr' ? `## {{date-longue}}
 
 ### À faire
 - [ ] Première tâche
+
+### Notes
+
+` : `## {{date-longue}}
+
+### To do
+- [ ] First task
 
 ### Notes
 
@@ -1987,18 +2006,18 @@ async function choisirModele() {
   fermerNavigation();
   if (modeles().length) return ouvrirRapide('modele');
   const ok = await confirmer({
-    titre: 'Aucun modèle pour le moment',
-    texte: `Les modèles sont les notes du carnet « ${CARNET_MODELES} ». Créer ce carnet avec un premier modèle, « Note du jour » (utilisé aussi par le bouton Note du jour) ?`,
-    bouton: 'Créer le modèle',
+    titre: tx('Aucun modèle pour le moment'),
+    texte: tx('Les modèles sont les notes du carnet « {0} ». Créer ce carnet avec un premier modèle, « Note du jour » (utilisé aussi par le bouton Note du jour) ?', CARNET_MODELES),
+    bouton: tx('Créer le modèle'),
     danger: false,
   });
   if (!ok) return;
   try {
     const carnet = await assurerCarnet(CARNET_MODELES);
     await creerNote({ titre: 'Note du jour', contenu: MODELE_EXEMPLE, carnet });
-    afficherAlerte('Modèle créé : modifiez-le à votre goût. {{date}}, {{date-longue}}, {{heure}} et {{titre}} sont remplacés à la création.', 'info');
+    afficherAlerte(tx('Modèle créé : modifiez-le à votre goût. {{date}}, {{date-longue}}, {{heure}} et {{titre}} sont remplacés à la création.'), 'info');
   } catch (e) {
-    afficherAlerte('Impossible de créer le modèle : ' + e.message);
+    afficherAlerte(tx('Impossible de créer le modèle : {0}', e.message));
   }
 }
 
@@ -2011,7 +2030,7 @@ async function creerDepuisModele(id) {
     if (vue.type === 'carnet' && Liens.cle(vue.valeur) === Liens.cle(CARNET_MODELES)) imposees.carnet = '';
     await creerNote(imposees);
   } catch (e) {
-    afficherAlerte('Impossible d\'utiliser ce modèle : ' + e.message);
+    afficherAlerte(tx("Impossible d'utiliser ce modèle : {0}", e.message));
   }
 }
 
@@ -2024,15 +2043,15 @@ let numeroPalette = 0;
 function ouvrirRapide(mode = 'palette') {
   if (el.dialogueOuvrir.open) return;
   ouverture = { mode, elements: [], choix: 0, texte: [], requete: '' };
-  el.ouvrirTitre.textContent = mode === 'modele' ? 'Nouvelle note depuis un modèle' : 'Chercher ou aller à';
-  el.ouvrirRecherche.placeholder = mode === 'modele' ? 'Nom du modèle…' : 'Chercher une note ou une commande…';
+  el.ouvrirTitre.textContent = tx(mode === 'modele' ? 'Nouvelle note depuis un modèle' : 'Chercher ou aller à');
+  el.ouvrirRecherche.placeholder = tx(mode === 'modele' ? 'Nom du modèle…' : 'Chercher une note ou une commande…');
   el.ouvrirRecherche.value = '';
   majOuverture();
   el.dialogueOuvrir.showModal();
   el.ouvrirRecherche.focus();
 }
 
-const NOMS_THEMES = { auto: 'automatique', clair: 'clair', sombre: 'sombre' };
+const NOMS_THEMES = { auto: tx('automatique'), clair: tx('clair'), sombre: tx('sombre') };
 
 /** Les commandes de la palette (celles d'une note seulement si une note est ouverte). */
 function commandesPalette() {
@@ -2040,22 +2059,23 @@ function commandesPalette() {
   const suivant = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length];
   return [
     { cle: 'nouvelle', libelle: 'Nouvelle note', icone: 'i-plume', mots: 'creer ecrire' },
-    { cle: 'jour', libelle: 'Note du jour', icone: 'i-soleil', raccourci: '⌘⇧J', mots: 'journal aujourd hui date' },
-    { cle: 'modele', libelle: 'Nouvelle note depuis un modèle…', icone: 'i-plume' },
-    { cle: 'graphe', libelle: 'Graphe des idées', icone: 'i-graphe', mots: 'carte liens connexions reseau' },
-    n && { cle: 'graphe-local', libelle: 'Graphe de cette note', icone: 'i-graphe' },
-    { cle: 'carnets', libelle: volets.carnets ? 'Ranger les carnets' : 'Afficher les carnets', icone: 'i-carnets', raccourci: '⌘1' },
-    { cle: 'liste', libelle: volets.liste ? 'Ranger la liste des notes' : 'Afficher la liste des notes', icone: 'i-liste', raccourci: '⌘2' },
+    { cle: 'jour', libelle: tx('Note du jour'), icone: 'i-soleil', raccourci: '⌘⇧J', mots: 'journal aujourd hui date daily today' },
+    { cle: 'modele', libelle: tx('Nouvelle note depuis un modèle…'), icone: 'i-plume', mots: 'template' },
+    { cle: 'graphe', libelle: tx('Graphe des idées'), icone: 'i-graphe', mots: 'carte liens connexions reseau graph map links' },
+    n && { cle: 'graphe-local', libelle: tx('Graphe de cette note'), icone: 'i-graphe' },
+    { cle: 'carnets', libelle: tx(volets.carnets ? 'Ranger les carnets' : 'Afficher les carnets'), icone: 'i-carnets', raccourci: '⌘1' },
+    { cle: 'liste', libelle: tx(volets.liste ? 'Ranger la liste des notes' : 'Afficher la liste des notes'), icone: 'i-liste', raccourci: '⌘2' },
     { cle: 'raccourcis', libelle: 'Raccourcis', icone: 'i-etoile' },
-    n && { cle: 'epingle', libelle: n.epingle ? 'Retirer cette note des raccourcis' : 'Ajouter cette note aux raccourcis', icone: 'i-etoile' },
-    n && { cle: 'info', libelle: 'Carnet, tags et dates de cette note', icone: 'i-info' },
-    n && { cle: 'source', libelle: Editeur.enModeSource() ? 'Revenir à la note mise en forme' : 'Voir le Markdown de cette note', icone: 'i-code', raccourci: '⌘E' },
-    { cle: 'theme', libelle: `Thème : passer en ${NOMS_THEMES[suivant]}`, icone: 'i-theme', mots: 'theme clair sombre nuit jour apparence couleurs' },
-    { cle: 'prenom', libelle: 'Mon prénom…', icone: 'i-plume', mots: 'nom salutation bonjour accueil reglages' },
+    n && { cle: 'epingle', libelle: tx(n.epingle ? 'Retirer cette note des raccourcis' : 'Ajouter cette note aux raccourcis'), icone: 'i-etoile' },
+    n && { cle: 'info', libelle: tx('Carnet, tags et dates de cette note'), icone: 'i-info' },
+    n && { cle: 'source', libelle: tx(Editeur.enModeSource() ? 'Revenir à la note mise en forme' : 'Voir le Markdown de cette note'), icone: 'i-code', raccourci: '⌘E' },
+    { cle: 'theme', libelle: tx('Thème : passer en {0}', NOMS_THEMES[suivant]), icone: 'i-theme', mots: 'theme clair sombre nuit jour apparence couleurs light dark' },
+    { cle: 'langue', libelle: Langue.code === 'fr' ? 'Language: English' : 'Langue : français', icone: 'i-plume', mots: 'langue language anglais english francais french' },
+    { cle: 'prenom', libelle: tx('Mon prénom…'), icone: 'i-plume', mots: 'nom salutation bonjour accueil reglages name greeting' },
     { cle: 'accueil', libelle: "Page d'accueil", icone: 'i-plume' },
     { cle: 'corbeille', libelle: 'Corbeille', icone: 'i-corbeille', mots: 'supprimees restaurer' },
-    n && { cle: 'supprimer', libelle: 'Mettre cette note à la corbeille', icone: 'i-corbeille' },
-  ].filter(Boolean).map((c) => ({ type: 'commande', groupe: 'Commandes', ...c }));
+    n && { cle: 'supprimer', libelle: tx('Mettre cette note à la corbeille'), icone: 'i-corbeille' },
+  ].filter(Boolean).map((c) => ({ type: 'commande', groupe: tx('Commandes'), ...c }));
 }
 
 function majOuverture() {
@@ -2074,16 +2094,16 @@ function majOuverture() {
     elements = parTitre(modeles()).slice(0, 30).map(versElement(null));
   } else if (!termes.length) {
     const recentes = [...notes].sort((a, b) => (b.modifie || '').localeCompare(a.modifie || '')).slice(0, 5);
-    elements = [...recentes.map(versElement('Récemment')), ...commandesPalette()];
+    elements = [...recentes.map(versElement(tx('Récemment'))), ...commandesPalette()];
   } else {
     const titres = parTitre(notes).slice(0, 8).map(versElement('Notes'));
     const dejaLa = new Set(titres.map((e) => e.id));
     const textes = ouverture.texte.filter((r) => !dejaLa.has(r.id)).slice(0, 6)
-      .map((r) => ({ type: 'texte', groupe: 'Dans le texte', id: r.id, titre: r.titre, carnet: r.carnet, extrait: r.extrait }));
+      .map((r) => ({ type: 'texte', groupe: tx('Dans le texte'), id: r.id, titre: r.titre, carnet: r.carnet, extrait: r.extrait }));
     const commandes = commandesPalette().filter((c) => termes.every((t) => normaliser(c.libelle + ' ' + (c.mots || '')).includes(t)));
     elements = [...titres, ...commandes, ...textes];
-    if (!notes.some((n) => normaliser(n.titre).trim() === debut)) elements.push({ type: 'nouvelle', groupe: 'Aller plus loin', titre: brut });
-    elements.push({ type: 'chercher', groupe: 'Aller plus loin', titre: brut });
+    if (!notes.some((n) => normaliser(n.titre).trim() === debut)) elements.push({ type: 'nouvelle', groupe: tx('Aller plus loin'), titre: brut });
+    elements.push({ type: 'chercher', groupe: tx('Aller plus loin'), titre: brut });
   }
   ouverture.elements = elements;
   ouverture.choix = 0;
@@ -2123,7 +2143,7 @@ function icone(nom) {
 function dessinerOuverture() {
   const { elements, choix } = ouverture;
   if (!elements.length) {
-    el.ouvrirListe.replaceChildren(creer('li', 'ouvrir-vide', ouverture.mode === 'modele' ? 'Aucun modèle ne correspond.' : 'Rien ne correspond.'));
+    el.ouvrirListe.replaceChildren(creer('li', 'ouvrir-vide', tx(ouverture.mode === 'modele' ? 'Aucun modèle ne correspond.' : 'Rien ne correspond.')));
     el.ouvrirRecherche.removeAttribute('aria-activedescendant');
     return;
   }
@@ -2151,10 +2171,10 @@ function dessinerOuverture() {
     else if (e.type === 'chercher') li.append(icone('i-chercher'));
     const corps = creer('span', 'ouvrir-element-corps');
     const titre = creer('span', 'ouvrir-element-titre');
-    if (e.type === 'nouvelle') titre.textContent = `Créer la note « ${e.titre} »`;
-    else if (e.type === 'chercher') titre.textContent = `Chercher « ${e.titre} » dans toutes les notes`;
+    if (e.type === 'nouvelle') titre.textContent = tx('Créer la note « {0} »', e.titre);
+    else if (e.type === 'chercher') titre.textContent = tx('Chercher « {0} » dans toutes les notes', e.titre);
     else if (e.type === 'commande') titre.textContent = e.libelle;
-    else texteSurligne(titre, e.titre || 'Sans titre', termes);
+    else texteSurligne(titre, titreAffiche(e.titre), termes);
     corps.append(titre);
     if (e.type === 'texte' && e.extrait) {
       const extrait = creer('span', 'ouvrir-extrait');
@@ -2208,7 +2228,7 @@ async function validerOuverture(index) {
 }
 
 async function changerPrenom() {
-  const valeur = await saisir({ titre: 'Votre prénom', libelle: 'Pour la salutation de la page d\'accueil', valeur: prenom, bouton: 'Enregistrer' });
+  const valeur = await saisir({ titre: tx('Votre prénom'), libelle: tx("Pour la salutation de la page d'accueil"), valeur: prenom, bouton: tx('Enregistrer') });
   if (valeur === null) return;
   prenom = valeur.slice(0, 40);
   localStorage.setItem(CLE_PRENOM, prenom);
@@ -2231,6 +2251,7 @@ function executerCommande(cle) {
     case 'source': return basculerSource();
     case 'theme': return changerTheme();
     case 'prenom': return changerPrenom();
+    case 'langue': return Langue.changer(Langue.code === 'fr' ? 'en' : 'fr');
     case 'accueil': return allerAccueil();
     case 'supprimer': return supprimerNoteActive();
     default: return null;
@@ -2290,7 +2311,7 @@ async function ouvrirGrapheSansAttente(centre) {
   document.body.classList.add('graphe-ouvert');
   el.grapheFiltre.hidden = !!centre;
   if (!centre) {
-    const options = [new Option('Toutes les notes', '')];
+    const options = [new Option(tx('Toutes les notes'), '')];
     const groupePiles = document.createElement('optgroup');
     groupePiles.label = 'Piles';
     groupePiles.append(...piles.map((p) => new Option(p.nom, 'pile:' + p.nom)));
@@ -2309,12 +2330,12 @@ async function ouvrirGrapheSansAttente(centre) {
     el.grapheFiltre.replaceChildren(...options);
     el.grapheFiltre.value = [...el.grapheFiltre.options].some((o) => o.value === valeur) ? valeur : '';
   }
-  el.grapheInfo.textContent = 'Chargement des notes…';
+  el.grapheInfo.textContent = tx('Chargement des notes…');
   el.grapheFermer.focus();
   try {
     await chargerContenus();
   } catch (e) {
-    el.grapheInfo.textContent = 'Impossible de charger les notes : ' + e.message;
+    el.grapheInfo.textContent = tx('Impossible de charger les notes : {0}', e.message);
     return;
   }
   dessinerGraphe();
@@ -2363,11 +2384,11 @@ function dessinerGraphe() {
   }));
 
   const centre = grapheCentre && notes.find((n) => n.id === grapheCentre);
-  el.grapheTitre.textContent = centre ? `Graphe de « ${centre.titre || 'Sans titre'} »` : 'Graphe des notes';
+  el.grapheTitre.textContent = centre ? tx('Graphe de « {0} »', titreAffiche(centre.titre)) : tx('Graphe des notes');
   const liens = aretes.filter((e) => e.type === 'lien').length;
   const proches = aretes.length - liens;
-  el.grapheInfo.textContent = `${noeuds.length} note${noeuds.length > 1 ? 's' : ''} · ${liens} lien${liens > 1 ? 's' : ''} [[ ]]`
-    + (el.grapheApparentees.checked ? ` · ${proches} rapprochement${proches > 1 ? 's' : ''} (pointillés)` : '');
+  el.grapheInfo.textContent = `${txn(noeuds.length, '{0} note', '{0} notes')} · ${txn(liens, '{0} lien [[ ]]', '{0} liens [[ ]]')}`
+    + (el.grapheApparentees.checked ? ` · ${txn(proches, '{0} rapprochement (pointillés)', '{0} rapprochements (pointillés)')}` : '');
   const resumes = new Map(notes.map((n) => [n.id, n]));
   const OPACITES = [1, 0.85, 0.7, 0.55];
   Graphe.afficher(el.grapheCanvas, { noeuds, aretes }, {
@@ -2442,7 +2463,7 @@ Editeur.initialiser(
     prefixe: () => (el.carnet.value ? '../' : ''),
     televerser,
     alerte: afficherAlerte,
-    demanderLien: () => saisir({ titre: 'Insérer un lien', libelle: 'Adresse du lien', valeur: 'https://', bouton: 'Insérer' }),
+    demanderLien: () => saisir({ titre: tx('Insérer un lien'), libelle: tx('Adresse du lien'), valeur: 'https://', bouton: tx('Insérer') }),
     titres: titresPourLien,
     ouvrirLien,
     integrer: contenuIntegre,
@@ -2480,8 +2501,8 @@ petitEcran.addEventListener('change', () => {
 function appliquerTheme() {
   if (theme === 'auto') delete document.documentElement.dataset.theme;
   else document.documentElement.dataset.theme = theme;
-  const libelle = `Thème : ${NOMS_THEMES[theme]}${theme === 'auto' ? ' (comme le système)' : ''}`;
-  el.btnTheme.title = libelle + '. Cliquer pour changer.';
+  const libelle = tx(theme === 'auto' ? 'Thème : {0} (comme le système)' : 'Thème : {0}', NOMS_THEMES[theme]);
+  el.btnTheme.title = tx('{0}. Cliquer pour changer.', libelle);
   el.btnTheme.setAttribute('aria-label', libelle);
   const fond = getComputedStyle(document.documentElement).getPropertyValue('--fond').trim();
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', fond);
@@ -2525,9 +2546,11 @@ el.btnDicter.addEventListener('click', async () => {
 /* --- La voix d'abord : le grand micro de l'accueil crée une note et on parle --- */
 async function dicterNouvelleNote() {
   const maintenant = new Date();
-  const jour = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' }).format(maintenant);
-  const heure = `${maintenant.getHours()}h${String(maintenant.getMinutes()).padStart(2, '0')}`;
-  const note = await creerNote({ titre: `Note vocale, ${jour} à ${heure}`, neutre: true, sansFocus: true });
+  const jour = new Intl.DateTimeFormat(Langue.locale, { day: 'numeric', month: 'short' }).format(maintenant);
+  const heure = Langue.code === 'fr'
+    ? `${maintenant.getHours()}h${String(maintenant.getMinutes()).padStart(2, '0')}`
+    : new Intl.DateTimeFormat(Langue.locale, { hour: 'numeric', minute: '2-digit' }).format(maintenant);
+  const note = await creerNote({ titre: tx('Note vocale, {0} à {1}', jour, heure), neutre: true, sansFocus: true });
   if (!note) return;
   Editeur.focus();
   if (Editeur.dicteePossible()) {
@@ -2537,15 +2560,15 @@ async function dicterNouvelleNote() {
   // Ailleurs que dans Safari, c'est la dictée du clavier (ou du système) qui écrit : la page ne peut pas l'allumer elle-même.
   const toucher = window.matchMedia('(pointer: coarse)').matches;
   afficherAlerte(toucher
-    ? 'Touchez le micro de votre clavier et parlez : le texte s\u2019écrit dans la note.'
-    : 'Lancez la dictée du système (deux fois Fn sur Mac, Windows + H sur Windows) et parlez.', 'info');
+    ? tx('Touchez le micro de votre clavier et parlez : le texte s’écrit dans la note.')
+    : tx('Lancez la dictée du système (deux fois Fn sur Mac, Windows + H sur Windows) et parlez.'), 'info');
 }
 el.accueilMicro.addEventListener('click', dicterNouvelleNote);
 
 /* --- Premier écran : la salutation, et une page blanche où une note naît --- */
 function salutation() {
   const heure = new Date().getHours();
-  return `${heure >= 18 || heure < 5 ? 'Bonsoir' : 'Bonjour'}${prenom ? `, ${prenom}` : ''}.`;
+  return `${tx(heure >= 18 || heure < 5 ? 'Bonsoir' : 'Bonjour')}${prenom ? `, ${prenom}` : ''}.`;
 }
 
 function afficherAccueil() {
@@ -2608,9 +2631,9 @@ function afficherInvite() {
   const titre = invite && notes.find((n) => n.id === invite.id)?.titre;
   if (invite && titre === undefined) invite = null; // note supprimée depuis
   el.accueilInvite.textContent = invite ? invite.texte : '';
-  el.accueilEcrire.placeholder = invite ? '' : 'ou écrire…';
-  el.accueilSource.textContent = invite ? '— ' + (titre || 'Sans titre') : '';
-  if (invite) el.accueilSource.title = 'Ouvrir la note d\u2019où vient cette question';
+  el.accueilEcrire.placeholder = invite ? '' : tx('ou écrire…');
+  el.accueilSource.textContent = invite ? '— ' + titreAffiche(titre) : '';
+  if (invite) el.accueilSource.title = tx('Ouvrir la note d’où vient cette question');
   majInvite();
 }
 
@@ -2625,7 +2648,7 @@ function remplirRecentes() {
   const recentes = [...notes].sort((a, b) => (b.modifie || '').localeCompare(a.modifie || '')).slice(0, 6);
   el.accueilRecentes.replaceChildren(...recentes.map((n) => {
     const li = creer('li');
-    const bouton = creer('button', null, n.titre || 'Sans titre');
+    const bouton = creer('button', null, titreAffiche(n.titre));
     bouton.type = 'button';
     bouton.dataset.ouvrir = n.id;
     li.append(bouton);
@@ -2969,7 +2992,7 @@ function basculerSource() {
   if (!noteActive || noteActive.dansCorbeille) return;
   const source = Editeur.basculerSource();
   el.btnSource.setAttribute('aria-pressed', String(source));
-  el.btnSource.querySelector('.libelle').textContent = source ? 'Revenir à la note mise en forme' : 'Voir le Markdown';
+  el.btnSource.querySelector('.libelle').textContent = tx(source ? 'Revenir à la note mise en forme' : 'Voir le Markdown');
 }
 
 // Raccourcis clavier
@@ -3071,12 +3094,12 @@ document.addEventListener('visibilitychange', () => {
 /* ---------- Version en ligne : connexion et état de l'envoi ---------- */
 
 const ETATS_SYNCHRO = {
-  chargement: (d) => `Chargement des notes… ${d || ''}`,
-  attente: () => 'Modifications à envoyer…',
-  envoi: () => 'Envoi sur GitHub…',
-  envoye: () => 'Tout est enregistré sur GitHub ✓',
-  'hors-ligne': () => 'Hors ligne : vos changements sont gardés et partiront au retour du réseau.',
-  erreur: (d) => `Envoi impossible : ${d || 'erreur'}. Nouvel essai dans 30 s.`,
+  chargement: (d) => tx('Chargement des notes… {0}', d || ''),
+  attente: () => tx('Modifications à envoyer…'),
+  envoi: () => tx('Envoi sur GitHub…'),
+  envoye: () => tx('Tout est enregistré sur GitHub ✓'),
+  'hors-ligne': () => tx('Hors ligne : vos changements sont gardés et partiront au retour du réseau.'),
+  erreur: (d) => tx('Envoi impossible : {0}. Nouvel essai dans 30 s.', tx(d) || tx('erreur')),
 };
 
 // Première ouverture en ligne : la démo, ou un dépôt GitHub privé et sa clé d'accès.
@@ -3102,7 +3125,7 @@ function choisirOuverture(message) {
       const jeton = el.connexionJeton.value.trim();
       el.connexionErreur.hidden = true;
       if (!depot || !jeton) {
-        el.connexionErreur.textContent = 'Indiquez le dépôt et la clé d\'accès.';
+        el.connexionErreur.textContent = tx("Indiquez le dépôt et la clé d'accès.");
         el.connexionErreur.hidden = false;
         return;
       }
@@ -3144,7 +3167,7 @@ async function afficherImage(img) {
   try {
     img.src = URL.createObjectURL(await DepotGithub.lirePieceJointe(decodeURIComponent(trouve[1])));
   } catch {
-    img.alt = `${img.alt || 'Image'} (indisponible)`;
+    img.alt = tx('{0} (indisponible)', img.alt || 'Image');
   }
 }
 
@@ -3179,7 +3202,7 @@ function afficherPiecesJointesEnLigne() {
       a.rel = 'noopener';
       a.click();
     } catch (erreur) {
-      afficherAlerte(`Pièce jointe indisponible : ${erreur.message}`);
+      afficherAlerte(tx('Pièce jointe indisponible : {0}', erreur.message));
     }
   }, true);
 }
@@ -3196,11 +3219,11 @@ async function demarrerEnLigne() {
   });
   el.btnDeconnecter.addEventListener('click', async () => {
     if (DepotGithub.CONFIG.demo) {
-      const ok = await confirmer({ titre: 'Quitter la démo ?', texte: 'Les notes d\'exemple et ce que vous y avez écrit seront effacés de ce navigateur.', bouton: 'Quitter la démo' });
+      const ok = await confirmer({ titre: tx('Quitter la démo ?'), texte: tx("Les notes d'exemple et ce que vous y avez écrit seront effacés de ce navigateur."), bouton: tx('Quitter la démo') });
       if (!ok) return;
       await DepotGithub.effacerDemo();
     } else {
-      const ok = await confirmer({ titre: 'Déconnecter cet appareil ?', texte: 'La clé d\'accès sera oubliée sur cet appareil. Vos notes restent sur GitHub.', bouton: 'Déconnecter' });
+      const ok = await confirmer({ titre: tx('Déconnecter cet appareil ?'), texte: tx("La clé d'accès sera oubliée sur cet appareil. Vos notes restent sur GitHub."), bouton: tx('Déconnecter') });
       if (!ok) return;
       if (DepotGithub.enAttente()) await DepotGithub.envoyer().catch(() => {});
       await DepotGithub.oublierJeton();
@@ -3219,10 +3242,10 @@ async function demarrerEnLigne() {
   if (mode !== 'demo' && !jeton) ({ mode, jeton } = await choisirOuverture());
   if (mode === 'demo') {
     DepotGithub.configurer({ demo: true });
-    ETATS_SYNCHRO.envoye = () => 'Démo : vos changements restent dans ce navigateur.';
-    el.btnDeconnecter.textContent = 'Quitter la démo';
+    ETATS_SYNCHRO.envoye = () => tx('Démo : vos changements restent dans ce navigateur.');
+    el.btnDeconnecter.textContent = tx('Quitter la démo');
   }
-  el.etatSynchro.textContent = 'Chargement des notes…';
+  el.etatSynchro.textContent = tx('Chargement des notes…');
   for (;;) {
     try {
       await DepotGithub.demarrer(jeton);
@@ -3255,9 +3278,9 @@ if (!petitEcran.matches) el.accueilEcrire.focus();
     afficherNavigation();
     afficherListe();
     afficherAccueil();
-    if (reprises) afficherAlerte(`${reprises} note${reprises > 1 ? 's' : ''} de l'ancienne version ${reprises > 1 ? 'ont' : 'a'} été transférée${reprises > 1 ? 's' : ''} dans vos fichiers.`, 'info');
+    if (reprises) afficherAlerte(txn(reprises, "{0} note de l'ancienne version a été transférée dans vos fichiers.", "{0} notes de l'ancienne version ont été transférées dans vos fichiers."), 'info');
   } catch (e) {
-    if (EN_LIGNE) return afficherAlerte(`Impossible d'ouvrir vos notes : ${e.message}`);
-    afficherAlerte('Le serveur de Carnet ne tourne pas. Double-cliquez sur « scripts/Carnet.command » dans le dossier du projet, puis rechargez la page.');
+    if (EN_LIGNE) return afficherAlerte(tx("Impossible d'ouvrir vos notes : {0}", e.message));
+    afficherAlerte(tx('Le serveur de Carnet ne tourne pas. Double-cliquez sur « scripts/Carnet.command » dans le dossier du projet, puis rechargez la page.'));
   }
 })();

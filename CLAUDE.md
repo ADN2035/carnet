@@ -2,7 +2,7 @@
 
 Carnet de notes personnelles « une feuille, une idée » : chaque note est un **fichier Markdown** dans `notes/` (un dossier par carnet), l'application web n'est qu'une interface pour les lire, les écrire et les relier. Objectif : un « second cerveau » où l'utilisateur retrouve tout, et que ses assistants IA consultent pour connaître son contexte, ses productions et sa manière d'écrire.
 
-Le code et l'interface sont en français (noms de variables, de fonctions, de classes CSS, commentaires). La documentation pour le public (`README.md`, `docs/`) est en anglais.
+Le code est en français (noms de variables, de fonctions, de classes CSS, commentaires). L'interface est **en français et en anglais** : le français est la langue source, l'anglais vient de `app/langue.js`. La documentation pour le public (`README.md`, `docs/`) est en anglais.
 
 ## Utiliser les notes comme contexte (pour Claude)
 
@@ -85,6 +85,7 @@ Contenu en Markdown…
 ## Conventions
 
 - **Noms en français** ; mots-clés et API du langage en anglais.
+- **Textes de l'interface** : écrits en français, toujours passés par `tx('…')` / `txn(n, 'un', 'plusieurs')` dans `app.js` (`Langue.t` / `Langue.tn` ailleurs), avec les valeurs en `{0}`, `{1}` plutôt que collées au texte. Ajouter la traduction anglaise dans `EN` de `app/langue.js` : `tests/test_langue.py` échoue sinon. Les textes fixes d'`index.html` sont traduits au démarrage par `Langue.traduirePage()` (`translate="no"` pour ce qui ne se traduit pas, comme le nom « Carnet »). Langue choisie : `localStorage` `carnet-langue`, sinon celle du navigateur ; dates et dictée suivent `Langue.locale`. Les notes et les noms des carnets particuliers (« Modèles », « Journal », « Privé ») ne se traduisent jamais.
 - **Python : bibliothèque standard uniquement**, Python 3.9 au minimum. **JavaScript sans bibliothèque ni framework.**
 - **Sécurité** :
   - contenu des notes toujours inséré avec `textContent`, jamais `innerHTML` (seule exception : `insertHTML` dans `editeur.js`, sur des éléments construits par nous) ;

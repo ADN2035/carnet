@@ -117,15 +117,15 @@ const DepotGithub = (() => {
         body: corps ? JSON.stringify(corps) : undefined,
       });
     } catch {
-      throw new ErreurApi(0, 'Pas de connexion à GitHub.');
+      throw new ErreurApi(0, Langue.t('Pas de connexion à GitHub.'));
     }
-    if (reponse.status === 401) throw new ErreurApi(401, 'Clé d\'accès GitHub refusée ou expirée.');
+    if (reponse.status === 401) throw new ErreurApi(401, Langue.t("Clé d'accès GitHub refusée ou expirée."));
     if (reponse.status === 403 || reponse.status === 404) {
-      throw new ErreurApi(reponse.status, 'Cette clé d\'accès ne donne pas accès au dépôt des notes.');
+      throw new ErreurApi(reponse.status, Langue.t("Cette clé d'accès ne donne pas accès au dépôt des notes."));
     }
     if (!reponse.ok) {
       const donnees = await reponse.json().catch(() => null);
-      throw new ErreurApi(reponse.status, donnees?.message || `Erreur GitHub ${reponse.status}`);
+      throw new ErreurApi(reponse.status, donnees?.message || Langue.t('Erreur GitHub {0}', reponse.status));
     }
     if (accepter === 'application/vnd.github.raw') return reponse.blob();
     return reponse.json();
@@ -143,7 +143,7 @@ const DepotGithub = (() => {
 
   async function chargerDemo() {
     const reponse = await fetch('demo.json', { cache: 'no-cache' }).catch(() => null);
-    if (!reponse || !reponse.ok) throw new ErreurApi(0, 'Notes de démonstration introuvables.');
+    if (!reponse || !reponse.ok) throw new ErreurApi(0, Langue.t('Notes de démonstration introuvables.'));
     const fichiersDemo = await reponse.json();
     demo = { shaParChemin: new Map(), texteParSha: new Map() };
     Object.entries(fichiersDemo).forEach(([chemin, texte], i) => {
@@ -155,7 +155,7 @@ const DepotGithub = (() => {
 
   async function fauxGithub(methode, chemin) {
     if (!demo) await chargerDemo();
-    if (methode !== 'GET') throw new ErreurApi(405, 'Démo : rien n\'est envoyé.');
+    if (methode !== 'GET') throw new ErreurApi(405, Langue.t("Démo : rien n'est envoyé."));
     if (chemin.startsWith('/git/ref/heads/')) return { object: { sha: 'demo' } };
     if (chemin.startsWith('/git/commits/')) return { tree: { sha: 'demo' } };
     if (chemin.startsWith('/git/trees/')) {
@@ -165,7 +165,7 @@ const DepotGithub = (() => {
       const texte = demo.texteParSha.get(chemin.slice('/git/blobs/'.length));
       if (texte !== undefined) return { content: octetsVersBase64(new TextEncoder().encode(texte)) };
     }
-    throw new ErreurApi(404, 'Introuvable dans la démo.');
+    throw new ErreurApi(404, Langue.t('Introuvable dans la démo.'));
   }
 
   function base64VersTexte(base64) {
@@ -436,7 +436,7 @@ const DepotGithub = (() => {
   async function lireArbre(shaCommit) {
     const commit = await github('GET', `/git/commits/${shaCommit}`);
     const arbre = await github('GET', `/git/trees/${commit.tree.sha}?recursive=1`);
-    if (arbre.truncated) throw new ErreurApi(500, 'Dépôt trop grand pour être lu en une fois.');
+    if (arbre.truncated) throw new ErreurApi(500, Langue.t('Dépôt trop grand pour être lu en une fois.'));
     const resultat = new Map();
     for (const entree of arbre.tree) {
       if (entree.type === 'blob') resultat.set(entree.path.normalize('NFC'), entree.sha);
@@ -905,7 +905,7 @@ const DepotGithub = (() => {
 
   async function ajouterPieceJointe(fichier) {
     if (!fichier.size) throw new ErreurApi(400, 'Fichier vide.');
-    if (fichier.size > TAILLE_MAX_PIECE_JOINTE) throw new ErreurApi(413, 'Fichier trop gros (50 Mo au maximum).');
+    if (fichier.size > TAILLE_MAX_PIECE_JOINTE) throw new ErreurApi(413, Langue.t('Fichier trop gros (50 Mo au maximum).'));
     const octets = new Uint8Array(await fichier.arrayBuffer());
     const empreinte = await crypto.subtle.digest('SHA-256', octets);
     const nomEmpreinte = Array.from(new Uint8Array(empreinte).slice(0, 16), (o) => o.toString(16).padStart(2, '0')).join('');
@@ -1021,7 +1021,7 @@ const DepotGithub = (() => {
     if (!CONFIG.demo) {
       const morceaux = String(depot || '').trim().replace(/^https:\/\/github\.com\//, '').replace(/\.git$/, '').split('/');
       if (morceaux.length !== 2 || !morceaux.every((m) => /^[A-Za-z0-9_.-]+$/.test(m))) {
-        throw new ErreurApi(400, 'Écrivez le dépôt sous la forme « pseudo/nom-du-depot ».');
+        throw new ErreurApi(400, Langue.t('Écrivez le dépôt sous la forme « pseudo/nom-du-depot ».'));
       }
       [CONFIG.proprietaire, CONFIG.depot] = morceaux;
     }

@@ -147,7 +147,7 @@ const Markdown = (() => {
     if (typeof texte === 'string') {
       corps.replaceChildren(rendre(texte, { dansIntegree: true }));
     } else {
-      corps.textContent = texte === null ? 'Cette note n\'existe pas.' : 'Chargement…';
+      corps.textContent = Langue.t(texte === null ? "Cette note n'existe pas." : 'Chargement…');
     }
   }
 
@@ -325,7 +325,7 @@ const Markdown = (() => {
         boite.dataset.ligne = lignes[i].n;
         boite.disabled = !options.casesActives;
         boite.contentEditable = 'false';
-        boite.setAttribute('aria-label', 'Marquer comme fait');
+        boite.setAttribute('aria-label', Langue.t('Marquer comme fait'));
         li.append(boite);
         contenu = contenu.slice(caseACocher[0].length);
         if (caseACocher[0].slice(3) !== ' ') li.dataset.apresCase = caseACocher[0].slice(3);

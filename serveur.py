@@ -31,7 +31,7 @@ FICHIERS_STATIQUES = {
     "/app.js": "app.js", "/markdown.js": "markdown.js", "/editeur.js": "editeur.js",
     "/icone.png": "icone.png", "/manifest.webmanifest": "manifest.webmanifest",
     "/depot-github.js": "depot-github.js", "/liens.js": "liens.js", "/graphe.js": "graphe.js",
-    "/demo.json": "demo.json",
+    "/demo.json": "demo.json", "/langue.js": "langue.js",
 }
 HOTES_AUTORISES = {"localhost", "127.0.0.1", "[::1]"}
 LONGUEUR_EXTRAIT = 160

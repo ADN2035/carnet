@@ -29,6 +29,7 @@
 Most note apps keep your thinking in their database. Carnet keeps it in **files you own** (one Markdown file per note, one folder per notebook) and adds what a researcher actually needs on top:
 
 - **Capture by voice first.** The microphone is the first thing you see; typing is the alternative, not the other way round.
+- **In English or in French.** The interface follows your browser's language; ⌘K › *Language* switches it.
 - **Find anything, instantly.** Full-text search that ignores accents and case, a ⌘K palette to open a note or run a command.
 - **Link ideas like Obsidian.** `[[Wiki links]]`, backlinks, unlinked mentions, embedded notes, and a graph of how your ideas connect.
 - **Let the notebook remember for you.** While you write, the margin quietly suggests an old note that echoes the paragraph you are writing. Nothing is ever linked automatically.
@@ -136,7 +137,7 @@ flowchart LR
 python3 -B -m unittest discover -s tests -v
 ```
 
-22 tests cover the file format, the API and its safeguards, the Evernote, Markdown-folder and drop-box imports, the Gemini export exclusions and the demo notes. They run on every push (GitHub Actions, macOS and Linux, Python 3.10 and 3.13; Python 3.9, the one shipped with macOS, is tested locally).
+24 tests cover the file format, the API and its safeguards, the English translation of every interface text, the Evernote, Markdown-folder and drop-box imports, the Gemini export exclusions and the demo notes. They run on every push (GitHub Actions, macOS and Linux, Python 3.10 and 3.13; Python 3.9, the one shipped with macOS, is tested locally).
 
 ## Project layout
 
@@ -146,6 +147,7 @@ app/            the web app (served locally by serveur.py, and as-is on GitHub P
   editeur.js    the visual editor (contenteditable)    markdown.js  Markdown ⇄ DOM, lossless
   liens.js      links, backlinks, TF-IDF, graph data   graphe.js    canvas graph
   depot-github.js  the online version and the demo     demo.json    the demo notes, packed
+  langue.js     English and French interface texts
 serveur.py      local server and JSON API               stockage.py  note format on disk
 import_evernote.py, importer_markdown.py, importer_depot.py   imports
 export_gemini.py   copy for Gemini (Google Drive)       mcp_notes.py read-only MCP server
@@ -154,7 +156,7 @@ demo/notes/     the fictional sample notes              tests/       unit tests
 docs/           guides and screenshots                  CLAUDE.md    the manual for AI assistants
 ```
 
-The code is written in French (names, comments), like the interface. `CLAUDE.md` is the project's operating manual for AI coding assistants: the invariants to keep and how to test.
+The interface speaks **English and French**: it follows your browser's language, and ⌘K › *Language* switches it (your notes are never translated). The code itself is written in French (names, comments), with English as a translation layer (`app/langue.js`). `CLAUDE.md` is the project's operating manual for AI coding assistants: the invariants to keep and how to test.
 
 ## About the author
 
@@ -184,6 +186,6 @@ Carnet is one of the proofs of concept I build to explore how personal knowledge
 - **Partout** : la même interface sur le téléphone, qui lit et écrit directement un dépôt GitHub privé, avec une clé limitée à ce seul dépôt.
 - **Design « une feuille, une idée »** : une page au centre, le reste rangé ; thèmes clair et sombre ; dix détails discrets (encre fraîche qui sèche, patine des vieilles notes, « vous étiez ici », fil du raisonnement, corbeille qui pardonne…).
 
-**Démarrer** : `python3 serveur.py`, puis http://localhost:8765. Les guides (en anglais) expliquent l'[installation](docs/installation.md), l'[import de vos notes](docs/import.md), le [téléphone](docs/telephone.md) et la [connexion à Claude et Gemini](docs/ia.md). L'interface de l'app est en français.
+**Démarrer** : `python3 serveur.py`, puis http://localhost:8765. Les guides (en anglais) expliquent l'[installation](docs/installation.md), l'[import de vos notes](docs/import.md), le [téléphone](docs/telephone.md) et la [connexion à Claude et Gemini](docs/ia.md). L'interface est en français ou en anglais (⌘K › Langue).
 
 Auteur : **Alain Didier Noutchegueme**, consultant en stratégie IA. Licence MIT.

@@ -631,7 +631,7 @@ const Editeur = (() => {
           boite = document.createElement('input');
           boite.type = 'checkbox';
           boite.contentEditable = 'false';
-          boite.setAttribute('aria-label', 'Marquer comme fait');
+          boite.setAttribute('aria-label', Langue.t('Marquer comme fait'));
           li.prepend(boite);
         }
         li.classList.add('tache');
@@ -713,7 +713,7 @@ const Editeur = (() => {
     try {
       piece = await options.televerser(fichier);
     } catch (e) {
-      options.alerte?.(`« ${fichier.name} » n'a pas pu être joint : ${e.message}`);
+      options.alerte?.(Langue.t("« {0} » n'a pas pu être joint : {1}", fichier.name, e.message));
       return;
     }
     zone.focus();
@@ -843,7 +843,7 @@ const Editeur = (() => {
       const boite = document.createElement('div');
       boite.className = 'completion';
       boite.setAttribute('role', 'listbox');
-      boite.setAttribute('aria-label', 'Notes à relier');
+      boite.setAttribute('aria-label', Langue.t('Notes à relier'));
       boite.addEventListener('mousedown', (e) => e.preventDefault()); // garder le curseur dans la note
       boite.addEventListener('click', (e) => {
         const option = e.target.closest('[data-index]');
@@ -865,7 +865,7 @@ const Editeur = (() => {
       option.setAttribute('aria-selected', String(i === choix));
       option.dataset.index = i;
       const titre = document.createElement('span');
-      titre.textContent = t.nouvelle ? `Lien vers « ${t.titre} » (nouvelle note)` : t.titre;
+      titre.textContent = t.nouvelle ? Langue.t('Lien vers « {0} » (nouvelle note)', t.titre) : t.titre;
       option.append(titre);
       if (t.carnet) {
         const carnet = document.createElement('small');
@@ -1031,8 +1031,8 @@ const Editeur = (() => {
     const etat = etatDictee();
     if (etat !== 'ok') {
       options.alerte?.(etat === 'refusee'
-        ? "La dictée ne marche que dans Safari : ce navigateur enverrait votre voix aux serveurs de Google. Ouvrez http://localhost:8765 dans Safari."
-        : "Ce navigateur ne sait pas transcrire la voix. Ouvrez http://localhost:8765 dans Safari.");
+        ? Langue.t('La dictée ne marche que dans Safari : ce navigateur enverrait votre voix aux serveurs de Google. Ouvrez http://localhost:8765 dans Safari.')
+        : Langue.t('Ce navigateur ne sait pas transcrire la voix. Ouvrez http://localhost:8765 dans Safari.'));
       return;
     }
     zone.focus();
@@ -1040,7 +1040,7 @@ const Editeur = (() => {
     if (!plageDictee) placerCurseurALaFin();
     const Reconnaissance = constructeurReconnaissance();
     reconnaissance = new Reconnaissance();
-    reconnaissance.lang = 'fr-FR';
+    reconnaissance.lang = Langue.locale;
     reconnaissance.continuous = true;
     reconnaissance.interimResults = true;
     reconnaissance.onresult = recevoirDictee;
@@ -1048,16 +1048,16 @@ const Editeur = (() => {
     reconnaissance.onend = finDictee;
     dicteeActive = true;
     resultatsInseres = 0;
-    texteDictee.textContent = 'Je vous écoute…';
+    texteDictee.textContent = Langue.t('Je vous écoute…');
     bandeauDictee.hidden = false;
-    afficherCrayon('j\u2019écoute…');
+    afficherCrayon(Langue.t('j’écoute…'));
     btnDicter.setAttribute('aria-pressed', 'true');
-    btnDicter.title = 'Arrêter la dictée (Échap)';
+    btnDicter.title = Langue.t('Arrêter la dictée (Échap)');
     try {
       reconnaissance.start();
     } catch (e) {
       arreterDictee();
-      options.alerte?.('Impossible de lancer la dictée : ' + e.message);
+      options.alerte?.(Langue.t('Impossible de lancer la dictée : {0}', e.message));
     }
   }
 
@@ -1073,7 +1073,7 @@ const Editeur = (() => {
     if (bandeauDictee) bandeauDictee.hidden = true;
     afficherCrayon('');
     btnDicter?.setAttribute('aria-pressed', 'false');
-    if (btnDicter) btnDicter.title = "Dicter : parlez, le texte s'écrit dans la note (Safari)";
+    if (btnDicter) btnDicter.title = Langue.t("Dicter : parlez, le texte s'écrit dans la note (Safari)");
   }
 
   function recevoirDictee(e) {
@@ -1091,8 +1091,8 @@ const Editeur = (() => {
         provisoire += resultat[0].transcript;
       }
     }
-    texteDictee.textContent = provisoire.trim() || 'Je vous écoute…';
-    afficherCrayon(provisoire.trim() || 'j\u2019écoute…');
+    texteDictee.textContent = provisoire.trim() || Langue.t('Je vous écoute…');
+    afficherCrayon(provisoire.trim() || Langue.t('j’écoute…'));
   }
 
   function erreurDictee(e) {
@@ -1102,10 +1102,10 @@ const Editeur = (() => {
       'service-not-allowed': 'La reconnaissance vocale est désactivée. Activez la dictée dans Réglages Système › Clavier › Dictée, puis recommencez.',
       'audio-capture': 'Aucun micro trouvé.',
       network: "La reconnaissance vocale d'Apple ne répond pas. Vérifiez la connexion internet.",
-      'language-not-supported': "Le français n'est pas disponible pour la dictée sur ce Mac.",
+      'language-not-supported': "Cette langue n'est pas disponible pour la dictée sur ce Mac.",
     };
     arreterDictee();
-    options.alerte?.(messages[e.error] || 'La dictée s\'est arrêtée (' + e.error + ').');
+    options.alerte?.(Langue.t(messages[e.error] || "La dictée s'est arrêtée ({0}).", e.error));
   }
 
   function finDictee() {
@@ -1172,7 +1172,7 @@ const Editeur = (() => {
       texte = texte.trim();
       if (!texte) return;
       const avant = texteAvantCurseur();
-      if (avant === '' || /[.!?…]\s*$/.test(avant)) texte = texte[0].toLocaleUpperCase('fr-FR') + texte.slice(1);
+      if (avant === '' || /[.!?…]\s*$/.test(avant)) texte = texte[0].toLocaleUpperCase(Langue.locale) + texte.slice(1);
       if (avant !== '' && !/\s$/.test(avant) && !/^[,.…]/.test(texte)) texte = ' ' + texte;
       document.execCommand('insertText', false, texte);
     });

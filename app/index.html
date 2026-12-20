@@ -55,7 +55,7 @@
     <!-- Volet 1 : carnets (fermé par défaut) -->
     <nav class="navigation volet" id="volet-carnets" aria-label="Carnets et vues">
       <header class="navigation-entete">
-        <button id="btn-marque" class="marque" type="button" title="Page d'accueil"><span class="marque-signe" aria-hidden="true">∴</span>Carnet</button>
+        <button id="btn-marque" class="marque" type="button" title="Page d'accueil"><span class="marque-signe" aria-hidden="true">∴</span><span translate="no">Carnet</span></button>
         <button id="btn-epingler-volet" class="btn-icone seulement-grand" type="button" aria-pressed="false" title="Garder ce volet ouvert" aria-label="Garder ce volet ouvert"><svg class="ic" aria-hidden="true"><use href="#i-epingle"/></svg></button>
         <button id="btn-fermer-navigation" class="btn-icone seulement-petit" type="button" title="Fermer" aria-label="Fermer le volet des carnets"><svg class="ic" aria-hidden="true"><use href="#i-fermer"/></svg></button>
       </header>
@@ -324,7 +324,7 @@
   <!-- Connexion de la version en ligne (clé d'accès GitHub) -->
   <dialog id="dialogue-connexion" class="dialogue">
     <form id="form-connexion" method="dialog">
-      <h2><span class="marque-signe" aria-hidden="true">∴</span> Carnet</h2>
+      <h2><span class="marque-signe" aria-hidden="true">∴</span> <span translate="no">Carnet</span></h2>
       <p>Un carnet de notes qui relie vos idées. Essayez-le avec des notes d'exemple : elles restent dans ce navigateur, rien n'est envoyé.</p>
       <div class="boutons boutons-gauche">
         <button id="connexion-demo" type="button" class="btn btn-primary">Essayer la démo</button>
@@ -364,6 +364,7 @@
   <!-- Menu d'un carnet, d'une pile ou du bouton + (rempli par app.js) -->
   <div id="menu" class="menu" role="menu" hidden></div>
 
+  <script src="langue.js"></script>
   <script src="depot-github.js"></script>
   <script src="markdown.js"></script>
   <script src="liens.js"></script>
