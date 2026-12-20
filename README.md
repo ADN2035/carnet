@@ -1,5 +1,7 @@
 # ∴ Carnet
 
+*800 ideas a second? Keep every one of them.* · *800 idées par seconde ? Gardez-les toutes.*
+
 ## Speak. It's written, linked, and your AI knows it.
 
 **Carnet is a voice-first notebook for creative minds.** Tap the microphone on your phone and think out loud while you walk. Your words become a note, the note links itself to what you already wrote, and your AI assistants (Claude, Gemini) can read it right away. All of it in plain Markdown files that you own: no account, no cloud you didn't choose, nothing to install beyond Python.
@@ -191,7 +193,7 @@ Carnet is one of the proofs of concept I build to explore how personal knowledge
 
 ## En français
 
-**Carnet** est un carnet de notes pour chercheurs et créatifs, pensé comme un « second cerveau » qui vous appartient. **Sa promesse : parlez, c'est écrit, relié, et votre IA le sait.**
+**Carnet** (*800 idées par seconde ? Gardez-les toutes.*) est un carnet de notes pour chercheurs et créatifs, pensé comme un « second cerveau » qui vous appartient. **Sa promesse : parlez, c'est écrit, relié, et votre IA le sait.**
 
 **Pour les gens qui ont 800 idées par seconde.** Les idées arrivent en marchant, sous la douche, en pleine réunion, à deux heures du matin : bien plus qu'on ne peut en réaliser. On ne veut pas en faire un projet tout de suite, ni les coller dans une IA. On veut juste les sortir de sa tête, sans les perdre. Carnet est l'endroit où l'on se décharge : un toucher sur le micro, on dit l'idée, c'est écrit, daté, rangé.
 
