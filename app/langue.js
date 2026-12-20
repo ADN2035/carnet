@@ -290,6 +290,7 @@ const Langue = (() => {
     "Impossible d'annuler : {0}": 'Could not undo: {0}',
     'Revue de la semaine du {0}': 'Weekly review, week of {0}',
     'Revue de la semaine': 'Weekly review',
+    'Par idée': 'By idea',
     '{0} nouvelle note': '{0} new note',
     '{0} nouvelles notes': '{0} new notes',
     '{0} note reprise': '{0} note revisited',

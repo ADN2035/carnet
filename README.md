@@ -50,7 +50,7 @@ Most note apps keep your thinking in their database. Carnet keeps it in **files 
 
 - **Capture by voice first.** The microphone is the first thing you see; typing is the alternative, not the other way round.
 - **In English or in French.** The interface follows your browser's language; ⌘K › *Language* switches it.
-- **Find anything, instantly.** Full-text search that ignores accents and case, a ⌘K palette to open a note or run a command.
+- **Find anything, even an idea you can only describe.** Full-text search that ignores accents and case, and a ⌘K palette that also searches *by idea*: type *"the idea where I said we should step back from AI to think again"* and it finds the note that shares those rare words, without needing the exact ones. All computed in the browser.
 - **Link ideas like Obsidian.** `[[Wiki links]]`, backlinks, unlinked mentions, embedded notes, and a graph of how your ideas connect.
 - **Let the notebook remember for you.** While you write, the margin quietly suggests an old note that echoes the paragraph you are writing. Nothing is ever linked automatically.
 - **No need to know where an idea belongs.** After a voice note, Carnet looks for the older note it continues and asks: *"This looks like a follow-up to 'Project: an essay on attention'. Add it at the end?"* One tap appends it (and *Undo* takes it back); *Keep separate* leaves it alone.
@@ -204,7 +204,7 @@ Et à force de s'en servir, le carnet accumule votre contexte : votre vocabulair
 - **La voix d'abord** : l'accueil, c'est une salutation et un micro, « Parlez, j'écris. ». Sur le téléphone, un toucher crée une note datée et ouvre le clavier : vous touchez le micro du clavier et parlez en marchant. Sur le Mac, dans Safari, la dictée est intégrée (le texte provisoire s'écrit au crayon, puis à l'encre). Votre voix n'est jamais envoyée à un service de reconnaissance tiers par l'app.
 
 - **Vos notes sont des fichiers Markdown** sur votre ordinateur (un dossier par carnet). Pas de compte, pas de cloud imposé, rien à installer à part Python.
-- **Tout se retrouve** : recherche plein texte sans tenir compte des accents, palette ⌘K pour ouvrir une note ou lancer une commande.
+- **Tout se retrouve, même une idée qu'on ne sait que décrire** : recherche plein texte sans tenir compte des accents, et palette ⌘K qui cherche aussi *par idée* (« l'idée où je disais que… »), sans avoir besoin des mots exacts.
 - **Les idées se relient** comme dans Obsidian : liens `[[ ]]`, rétroliens (« ∵ parce que »), liens sortants (« ∴ donc »), mentions non liées, notes intégrées, graphe des idées, notes apparentées calculées dans le navigateur.
 - **La marge murmure** : pendant que vous écrivez, une ancienne note qui fait écho apparaît, très pâle. Rien n'est relié tout seul.
 - **Pas besoin de savoir où ranger une idée** : après une note vocale, Carnet cherche la note qu'elle prolonge et demande « Ça ressemble à la suite de… L'ajouter à la fin ? ». Un toucher l'ajoute, « Annuler » la reprend.
