@@ -2,10 +2,10 @@
 
 ## Speak. It's written, linked, and your AI knows it.
 
-**Carnet is a voice-first research notebook.** Tap the microphone on your phone and think out loud while you walk. Your words become a note, the note links itself to what you already wrote, and your AI assistants (Claude, Gemini) can read it right away. All of it in plain Markdown files that you own: no account, no cloud you didn't choose, nothing to install beyond Python.
+**Carnet is a voice-first notebook for creative minds.** Tap the microphone on your phone and think out loud while you walk. Your words become a note, the note links itself to what you already wrote, and your AI assistants (Claude, Gemini) can read it right away. All of it in plain Markdown files that you own: no account, no cloud you didn't choose, nothing to install beyond Python.
 
 <p align="center">
-  <img src="docs/captures/voix-telephone.jpg" alt="Carnet on a phone: a greeting and a large microphone button, « Parlez, j'écris »" width="280">
+  <img src="docs/captures/voix-telephone.jpg" alt="Carnet on a phone: a greeting and a microphone button, « Parlez, j'écris »" width="280">
 </p>
 
 **[Try the demo →](https://adn2035.github.io/carnet/?demo)** (sample notes in English or French, kept in your browser, nothing is sent anywhere)
@@ -14,11 +14,29 @@
 
 ---
 
+## Built for people with 800 ideas a second
+
+You know who you are. Ideas come while you walk, in the shower, in the middle of a meeting, at two in the morning. Far more than you can act on. You don't want to turn each one into a project right now, and you don't want to paste it into a chatbot either. You just want it **out of your head, without losing it**.
+
+That constant flow has a price: a mental load that never switches off, and the quiet fear of forgetting the one idea that mattered.
+
+**Carnet is where you unload.** Take out your phone, tap the microphone, say the idea, put the phone back. It's written, dated, filed. Your head is free again, and the idea is safe.
+
+Then something builds up that no other app gives you:
+
+- **Your ideas come back at the right moment.** Weeks later, while you write about something else, the margin whispers the old note that echoes it. Links, backlinks and the graph show how your ideas connect.
+- **Your notebook becomes your context.** Every note you drop is one more piece of how *you* think: your vocabulary, your obsessions, your half-finished projects, the ideas you had before anyone asked.
+- **Your AI stops being generic.** An AI assistant gives generic answers because it doesn't know you. Connect Claude or Gemini to Carnet, and it reads the database you built yourself. The more you use the notebook, the closer its answers get to your own thinking: fewer clichés, more ideas specific to you, **the kind of ideas you would have had**, because they grow from yours.
+
+You don't have to use your ideas today. Carnet keeps them until the day you need them, for a project, a text, or a conversation with an AI agent that finally knows where you're coming from.
+
+---
+
 ## Three steps, one gesture
 
 | 1. Speak | 2. It's written and linked | 3. Your AI knows it |
 |---|---|---|
-| The home page is a greeting and one large microphone: **« Parlez, j'écris. »** One tap creates a dated note and starts dictation. Walking, driving, cooking: the idea is caught before it fades. | The words land in a Markdown file, in your notebook. While you speak or type, the margin whispers the older notes that echo this one, and `[[links]]`, backlinks and the graph connect it to the rest of your thinking. | The notes are the database. Claude reads them through a local, read-only MCP server; Gemini and NotebookLM through an automatic copy in Google Drive. Ask *"what did I say about this last week?"* and the answer cites your own notes. |
+| The home page is a greeting and one microphone: **« Parlez, j'écris. »** One tap creates a dated note and starts dictation. Walking, driving, cooking: the idea is caught before it fades. | The words land in a Markdown file, in your notebook. While you speak or type, the margin whispers the older notes that echo this one, and `[[links]]`, backlinks and the graph connect it to the rest of your thinking. | The notes are the database. Claude reads them through a local, read-only MCP server; Gemini and NotebookLM through an automatic copy in Google Drive. Ask *"what did I say about this last week?"* and the answer cites your own notes. |
 
 **How the voice works, and why it stays private.**
 - **On the phone** (Android or iPhone), the microphone opens the note and the keyboard: you tap the keyboard's own dictation key (Gboard, Samsung Keyboard, the iPhone keyboard) and speak. A web page cannot switch the keyboard microphone on by itself, and Carnet does not stream your voice to a third-party speech service.
@@ -175,7 +193,11 @@ Carnet is one of the proofs of concept I build to explore how personal knowledge
 
 **Carnet** est un carnet de notes pour chercheurs et créatifs, pensé comme un « second cerveau » qui vous appartient. **Sa promesse : parlez, c'est écrit, relié, et votre IA le sait.**
 
-- **La voix d'abord** : l'accueil, c'est une salutation et un grand micro, « Parlez, j'écris. ». Sur le téléphone, un toucher crée une note datée et ouvre le clavier : vous touchez le micro du clavier et parlez en marchant. Sur le Mac, dans Safari, la dictée est intégrée (le texte provisoire s'écrit au crayon, puis à l'encre). Votre voix n'est jamais envoyée à un service de reconnaissance tiers par l'app.
+**Pour les gens qui ont 800 idées par seconde.** Les idées arrivent en marchant, sous la douche, en pleine réunion, à deux heures du matin : bien plus qu'on ne peut en réaliser. On ne veut pas en faire un projet tout de suite, ni les coller dans une IA. On veut juste les sortir de sa tête, sans les perdre. Carnet est l'endroit où l'on se décharge : un toucher sur le micro, on dit l'idée, c'est écrit, daté, rangé.
+
+Et à force de s'en servir, le carnet accumule votre contexte : votre vocabulaire, vos obsessions, vos projets en cours, vos idées d'avant. Une IA donne des réponses banales parce qu'elle ne vous connaît pas. Reliée à Carnet, elle lit la base que vous avez construite vous-même : plus vous l'utilisez, plus ses réponses se rapprochent de votre pensée, et plus elle propose **le genre d'idées que vous auriez eues**, parce qu'elle s'inspire des vôtres.
+
+- **La voix d'abord** : l'accueil, c'est une salutation et un micro, « Parlez, j'écris. ». Sur le téléphone, un toucher crée une note datée et ouvre le clavier : vous touchez le micro du clavier et parlez en marchant. Sur le Mac, dans Safari, la dictée est intégrée (le texte provisoire s'écrit au crayon, puis à l'encre). Votre voix n'est jamais envoyée à un service de reconnaissance tiers par l'app.
 
 - **Vos notes sont des fichiers Markdown** sur votre ordinateur (un dossier par carnet). Pas de compte, pas de cloud imposé, rien à installer à part Python.
 - **Tout se retrouve** : recherche plein texte sans tenir compte des accents, palette ⌘K pour ouvrir une note ou lancer une commande.
