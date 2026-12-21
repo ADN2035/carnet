@@ -20,7 +20,7 @@ import math
 import re
 import sys
 import unicodedata
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 sys.dont_write_bytecode = True
@@ -159,7 +159,7 @@ def charger(racine):
     for r in index.liste():
         n = {"id": r["id"], "titre": r["titre"] or "Sans titre", "carnet": r["carnet"] or "",
              "tags": r["tags"] or [], "cree": r["cree"] or "", "modifie": r["modifie"] or "",
-             "url": r["url"] or "", "contenu": index.notes[r["id"]]["contenu"]}
+             "url": r["url"] or "", "stade": r.get("stade") or "", "contenu": index.notes[r["id"]]["contenu"]}
         if cle(n["carnet"]) in CARNETS_EXCLUS:
             continue  # carnet entier exclu : rien n'en sort, pas même les titres
         if est_sensible(n):
@@ -260,6 +260,175 @@ def bloc_note(n, pile, notes, sortants, entrants, apparentees):
     return "\n".join(parties)
 
 
+# ---------- Le portrait : qui écrit ces notes, ce qui l'occupe, ses mots ----------
+
+MOIS_COURTS = ("janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc.")
+RE_NOM_PROPRE = re.compile(r"(^|[.!?…:\n]\s*|\s)([A-ZÀ-ÖØ-Ý][A-Za-zÀ-ÖØ-öø-ÿ’'-]{3,})", re.M)
+RE_QUESTION = re.compile(r"[^.!?|\n]{22,160}\?")
+# Mots trop courants pour dire quelque chose d'une personne (en plus des mots vides des liens).
+MOTS_COURANTS = set(sans_accents(m) for m in """
+    temps gens monde voir apres toujours dire faire partie vraiment jour jours deux trois premiere premier
+    savoir besoin chose choses fois peut peux veux veut dois doit faut aussi encore autre autres chaque
+    quand comment pourquoi alors donc ainsi bien mieux tout tous toute toutes rien moins plus tres trop
+    personne personnes exemple niveau maniere facon point points idee idees note notes faire fait faits
+    janvier fevrier mars avril juin juillet aout septembre octobre novembre decembre
+    lundi mardi mercredi jeudi vendredi samedi dimanche resume focus saint business termine
+    deja aujourd lorsqu jamais grand grande titre deuxieme passe aide donner prendre mettre aller venir
+    time people world thing things make made want need also still even really first second one two
+""".split())
+
+
+def _date(iso):
+    try:
+        return datetime.fromisoformat((iso or "").replace("Z", "+00:00"))
+    except ValueError:
+        return None
+
+
+def portrait(notes, sortants, entrants, maintenant=None):
+    """_portrait.md : un résumé, calculé sur les notes exportées, de ce qui occupe l'utilisateur et de ses mots.
+    Rien n'est inventé : des comptes de mots, des titres et des phrases tirées des notes."""
+    maintenant = maintenant or datetime.now(timezone.utc)
+    liste = [n for n in notes.values() if cle(n["carnet"]) != CARNET_MODELES]
+    total = len(liste) or 1
+    formes = {}                 # mot sans accents → { forme d'origine : nombre }
+    df = {}
+    mots_par_note = {}
+    for n in liste:
+        texte = f"{n['titre']} {n['contenu']}"
+        for brut in re.findall(r"[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ0-9]{2,}", texte):
+            m = sans_accents(brut)
+            formes.setdefault(m, {})
+            forme = brut.lower()
+            formes[m][forme] = formes[m].get(forme, 0) + 1
+        vus = {m for m in mots(texte) if len(m) >= 4 and m not in MOTS_VIDES and m not in MOTS_COURANTS and not m.isdigit()}
+        mots_par_note[n["id"]] = vus
+        for m in vus:
+            df[m] = df.get(m, 0) + 1
+    lisible = lambda m: max(formes.get(m, {m: 1}).items(), key=lambda x: x[1])[0]
+    idf = lambda m: math.log(total / df[m])
+    plafond = max(3, total * 0.25)
+
+    def recentes(jours):
+        return [n for n in liste if (_date(n["modifie"]) or _date(n["cree"]) or maintenant) >= maintenant - timedelta(days=jours)]
+
+    lignes = [
+        "# Portrait de ma pensée",
+        "",
+        f"*Calculé automatiquement à partir des notes le {maintenant.day} {MOIS_COURTS[maintenant.month - 1]} {maintenant.year}. "
+        "À lire en premier : ce qui occupe l'auteur de ces notes, ses thèmes de fond, ses projets et ses mots à lui. "
+        "Ce ne sont que des comptes de mots, des titres et des phrases tirés des notes : rien n'est interprété.*",
+    ]
+
+    # Ce qui m'occupe en ce moment
+    r30 = recentes(30)
+    lignes += ["", "## Ce qui m'occupe en ce moment (30 derniers jours)", ""]
+    if r30:
+        compte = {}
+        for n in r30:
+            for m in mots_par_note[n["id"]]:
+                compte[m] = compte.get(m, 0) + 1
+        termes = sorted((m for m, c in compte.items() if c >= 2 and df[m] <= plafond), key=lambda m: -compte[m] * idf(m))[:15]
+        lignes.append(f"- {len(r30)} note{'s' if len(r30) > 1 else ''} créée{'s' if len(r30) > 1 else ''} ou reprise{'s' if len(r30) > 1 else ''}.")
+        if termes:
+            lignes.append("- Les mots qui reviennent : " + ", ".join(lisible(m) for m in termes) + ".")
+        dernieres = sorted(r30, key=lambda n: n["modifie"], reverse=True)[:12]
+        lignes.append("- Les dernières : " + ", ".join(lien(n["titre"]) for n in dernieres) + ".")
+    else:
+        lignes.append("- Aucune note ces 30 derniers jours.")
+
+    # Thèmes de fond
+    fond = sorted((m for m in df if 3 <= df[m] <= plafond), key=lambda m: -df[m] * idf(m))[:20]
+    if fond:
+        lignes += ["", "## Mes thèmes de fond", "",
+                   "Les mots qui traversent le plus de notes (sans les mots courants) : " + ", ".join(lisible(m) for m in fond) + "."]
+
+    # Projets et chantiers
+    lignes += ["", "## Mes projets et mes chantiers", ""]
+    actifs = {}
+    for n in recentes(90):
+        actifs[n["carnet"] or "Sans carnet"] = actifs.get(n["carnet"] or "Sans carnet", 0) + 1
+    if actifs:
+        lignes.append("- Les carnets les plus actifs (90 jours) : " + ", ".join(
+            f"{c} ({k})" for c, k in sorted(actifs.items(), key=lambda x: -x[1])[:8]) + ".")
+    for stade, nom in (("projet", "Projets"), ("pousse", "Idées qui poussent"), ("graine", "Graines (idées récentes à faire mûrir)")):
+        avec = sorted((n for n in liste if n.get("stade") == stade), key=lambda n: n["modifie"], reverse=True)[:12]
+        if avec:
+            lignes.append(f"- {nom} : " + ", ".join(lien(n["titre"]) for n in avec) + ".")
+
+    # Idées centrales
+    # (sans les sommaires ni les revues, qui relient par construction)
+    degre = {n["id"]: len(set(sortants.get(n["id"], [])) | set(entrants.get(n["id"], []))) for n in liste}
+    idees = [n for n in liste if cle(n["carnet"]) != "sommaires" and "revue" not in n["tags"]]
+    centrales = [n for n in sorted(idees, key=lambda n: -degre[n["id"]]) if degre[n["id"]] >= 2][:12]
+    if centrales:
+        lignes += ["", "## Mes idées centrales (les notes les plus reliées)", ""]
+        lignes += [f"- {lien(n['titre'])} : {degre[n['id']]} liens" for n in centrales]
+
+    # Mots à moi : noms écrits avec une majuscule au milieu d'une phrase
+    majuscule, notes_du_nom = {}, {}
+    for n in liste:
+        for m in RE_NOM_PROPRE.finditer(n["contenu"]):
+            if not m.group(1).strip(" \t") == "" or not m.group(1):
+                continue
+            nom = m.group(2).rstrip("'’-")
+            k = sans_accents(nom)
+            if k in MOTS_VIDES or k in MOTS_COURANTS or len(k) < 4:
+                continue
+            majuscule.setdefault(k, {})
+            majuscule[k][nom] = majuscule[k].get(nom, 0) + 1
+            notes_du_nom.setdefault(k, set()).add(n["id"])
+    minuscules = {}
+    for n in liste:
+        for brut in re.findall(r"(?<![A-Za-zÀ-ÿ])([a-zà-öø-ÿ][a-zà-öø-ÿ'-]{3,})", n["contenu"]):
+            k = sans_accents(brut)
+            if k in majuscule:
+                minuscules[k] = minuscules.get(k, 0) + 1
+    noms = [k for k in majuscule if len(notes_du_nom[k]) >= 3 and sum(majuscule[k].values()) >= 2 * minuscules.get(k, 0)]
+    noms.sort(key=lambda k: -len(notes_du_nom[k]))
+    if noms:
+        lignes += ["", "## Mes mots à moi (noms propres, projets, personnes)", "",
+                   ", ".join(max(majuscule[k].items(), key=lambda x: x[1])[0] for k in noms[:25]) + "."]
+
+    # Questions
+    questions, vues = [], set()
+    for n in sorted(recentes(365), key=lambda n: n["modifie"], reverse=True):
+        for q in RE_QUESTION.findall(sans_code(n["contenu"])):
+            q = re.sub(r"\s+", " ", re.sub(r"[*_`>#\[\]]", "", q)).strip(" -•\t")
+            if len(q) < 22 or q.count("(") != q.count(")") or q.count("«") != q.count("»") or q.count('"') % 2:
+                continue
+            k = sans_accents(q)
+            if k in vues:
+                continue
+            vues.add(k)
+            questions.append(f"- {q} ({lien(n['titre'])})")
+            if len(questions) >= 10:
+                break
+        if len(questions) >= 10:
+            break
+    if questions:
+        lignes += ["", "## Les questions que je me pose (dernière année)", ""] + questions
+
+    # Rythme
+    par_mois = {}
+    for n in liste:
+        d = _date(n["cree"])
+        if d:
+            par_mois[(d.year, d.month)] = par_mois.get((d.year, d.month), 0) + 1
+    mois = []
+    a, m = maintenant.year, maintenant.month
+    for _ in range(6):
+        mois.append((a, m))
+        a, m = (a, m - 1) if m > 1 else (a - 1, 12)
+    par_annee = {}
+    for (a, _), k in par_mois.items():
+        par_annee[a] = par_annee.get(a, 0) + k
+    lignes += ["", "## Mon rythme (notes créées)", "",
+               "- Par année : " + " · ".join(f"{a} : {k}" for a, k in sorted(par_annee.items())) + ".",
+               "- Ces six derniers mois : " + " · ".join(f"{MOIS_COURTS[m - 1]} {a} : {par_mois.get((a, m), 0)}" for a, m in reversed(mois)) + "."]
+    return "\n".join(lignes) + "\n"
+
+
 def construire(notes, piles):
     """{ nom de fichier : texte } pour tout l'export."""
     sortants, entrants, apparentees = relier(notes)
@@ -281,6 +450,7 @@ def construire(notes, piles):
             bloc_note(n, pile, notes, sortants, entrants, apparentees) for n in liste) + "\n"
         resume_carnets.append((pile, carnet, len(liste), nom))
 
+    fichiers["_portrait.md"] = portrait(notes, sortants, entrants)
     ordre_piles = [p["nom"] for p in piles]
     resume_carnets.sort(key=lambda r: (ordre_piles.index(r[0]) if r[0] in ordre_piles else len(ordre_piles), sans_accents(r[1])))
     lignes = [
@@ -294,6 +464,7 @@ def construire(notes, piles):
         "- Dans un fichier, chaque note commence par `## Titre`, suivi de ses informations (carnet, pile, tags, dates).",
         "- `[[Titre]]` est un lien vers la note qui porte ce titre. Sous une note : **Liens vers** (notes qu'elle cite), "
         "**Cité par** (notes qui la citent) et **Notes apparentées** (vocabulaire proche).",
+        "- **_portrait.md** résume l'auteur : ce qui l'occupe ces temps-ci, ses thèmes de fond, ses projets, ses mots et ses questions. À lire en premier.",
         "- Les notes qui en relient beaucoup d'autres (sommaires, index) sont le meilleur point de départ.",
         "",
         "## Piles et carnets",

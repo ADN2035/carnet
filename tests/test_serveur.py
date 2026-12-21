@@ -62,6 +62,33 @@ class GardeFous(AvecServeur):
         code, _ = self.appeler("POST", "/api/pieces-jointes", brut=b"abc", entetes={"Content-Type": "application/octet-stream"})
         self.assertNotEqual(code, 200)
 
+    def test_stade_d_une_idee(self):
+        code, note = self.appeler("POST", "/api/notes", {"titre": "Une graine", "contenu": "x", "stade": "graine"})
+        self.assertEqual(code, 201 if code == 201 else 200, note)
+        self.assertEqual(note["stade"], "graine")
+        _, modifiee = self.appeler("PUT", f"/api/notes/{note['id']}", {"stade": "pousse"})
+        self.assertEqual(modifiee["stade"], "pousse")
+        self.assertEqual(modifiee["modifie"], note["modifie"])  # changer de stade n'est pas réécrire la note
+        _, inconnu = self.appeler("PUT", f"/api/notes/{note['id']}", {"stade": "n'importe quoi"})
+        self.assertEqual(inconnu["stade"], "")
+        self.assertNotIn("stade:", next(self.notes.rglob("*.md")).read_text(encoding="utf-8"))
+
+    def test_versions_precedentes(self):
+        import subprocess
+        _, note = self.appeler("POST", "/api/notes", {"titre": "Versionnée", "contenu": "Première version.\n"})
+        git = ["git", "-c", "user.name=t", "-c", "user.email=t@localhost", "-C", str(self.notes)]
+        subprocess.run(git + ["init", "-q"], check=True)
+        subprocess.run(git + ["add", "-A"], check=True)
+        subprocess.run(git + ["commit", "-q", "-m", "1"], check=True)
+        self.appeler("PUT", f"/api/notes/{note['id']}", {"contenu": "Deuxième version.\n"})
+        code, versions = self.appeler("GET", f"/api/notes/{note['id']}/versions")
+        self.assertEqual(code, 200, versions)
+        self.assertEqual(len(versions), 1)
+        code, ancienne = self.appeler("GET", f"/api/notes/{note['id']}/versions?v={versions[0]['version']}")
+        self.assertEqual(ancienne["contenu"], "Première version.\n")
+        code, _ = self.appeler("GET", f"/api/notes/{note['id']}/versions?v=pas-un-commit")
+        self.assertEqual(code, 404)
+
 
 if __name__ == "__main__":
     unittest.main()

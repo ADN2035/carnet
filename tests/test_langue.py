@@ -31,11 +31,12 @@ def decoder(chaine):
 def appels():
     """Les textes littéraux passés à tx(), txn() ou Langue.t(), avec leur fichier."""
     trouves = []
-    for nom in ["app.js", "editeur.js", "markdown.js", "depot-github.js"]:
+    for nom in ["app.js", "editeur.js", "markdown.js", "depot-github.js", "atelier.js"]:
         texte = (APP / nom).read_text(encoding="utf-8")
-        for m in re.finditer(r"\b(?:tx|txn|Langue\.t|Langue\.tn)\(([^;]*)", texte):
-            debut = m.group(1)
-            if m.group(0).startswith(("txn(", "Langue.tn(")):
+        # Recherche en avant (largeur nulle) : chaque appel est trouvé, même s'il suit un autre appel dans la même instruction.
+        for m in re.finditer(r"(?=\b(tx|txn|Langue\.t|Langue\.tn)\(([^;]*))", texte):
+            debut = m.group(2)
+            if m.group(1) in ("txn", "Langue.tn"):
                 debut = debut.split(",", 1)[1] if "," in debut else ""
             # Tous les littéraux directement passés (y compris dans un ternaire), jusqu'à la fin de l'appel.
             profondeur, fin = 1, len(debut)

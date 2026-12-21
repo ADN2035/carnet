@@ -23,6 +23,14 @@ Sur le Mac, dans Safari, le micro lance directement la dictée : le texte provis
 
 **Astuce** : dites d'abord un ou deux mots-clés précis (« Projet essai », « Ricci », le nom d'une personne). C'est ce qui permet ensuite à Carnet de retrouver la note et de la relier.
 
+**En marchant**, l'écran reste allumé et le téléphone vibre brièvement à chaque phrase écrite : vous pouvez le garder en poche. La note vocale prend le titre de sa première phrase (sans les « alors », « euh »…), et un mot mal entendu par Whisper est remplacé par celui que vous écrivez d'habitude, pris dans vos titres et les noms de vos notes (« Kaneman » devient « Kahneman »).
+
+### Depuis l'icône, ou depuis n'importe quelle app
+
+- **Appui long sur l'icône de Carnet** (installée sur le téléphone) : *Nouvelle note vocale* ouvre directement la dictée, *Note du jour* ouvre la note d'aujourd'hui.
+- **Partager vers Carnet** : dans n'importe quelle app (une page web, une photo, un PDF, un mémo vocal), touchez *Partager* et choisissez Carnet. Le texte, le lien et les fichiers deviennent une nouvelle note. Voir [le guide du téléphone](telephone.md).
+- **Hors ligne** : une fois installé, Carnet s'ouvre même sans réseau ; les changements partent au retour de la connexion.
+
 ### Supprimer, et retrouver la corbeille
 
 La **poubelle** de la barre du haut, à côté du trombone, met la note ouverte à la corbeille tout de suite, sans question : la note se replie et une bulle propose « Annuler » (elle revient) et « Voir la corbeille » pendant 7 secondes. Sans note ouverte, la même poubelle ouvre la corbeille. La corbeille est aussi en haut du volet des carnets, et dans ⌘K. Rien n'est jamais effacé pour de bon : ouvrez une note de la corbeille pour la restaurer.
@@ -57,6 +65,14 @@ Quand vous avez dicté ou écrit une note depuis l'accueil, Carnet la compare à
 - **Garder à part** : rien ne change.
 
 C'est ce qui évite les cent notes éparpillées sur le même sujet. La question n'est posée qu'une fois par note.
+
+### « Cette note parle de deux sujets »
+
+Quand une note neuve ne prolonge aucune note plus ancienne et qu'elle parle clairement de deux choses sans rapport (le plan d'une vidéo, puis une fuite d'eau), Carnet propose de la **séparer** : chaque partie devient une note, reliée à l'autre par une ligne « Voir aussi : ». « Annuler » remet tout comme avant. Rien ne se fait sans clic.
+
+### Graines, idées qui poussent, projets
+
+Toute note née du micro, de l'accueil ou d'un partage est une **graine**. Dans ⓘ, « Stade » la fait passer à « Pousse », puis à « Projet » (ou à aucun stade). L'accueil propose « À faire mûrir (N) » ; ⌘K liste « Graines à faire mûrir », « Idées qui poussent » et « Projets ». Une fois par semaine, ouvrez les graines : supprimez, reliez, ou laissez-en une pousser.
 
 ### Carnets, piles et tags
 
@@ -112,6 +128,8 @@ Tout passe par **⌘K** (ou la pilule « Chercher ou aller à… » en haut) :
 
 Pour une recherche approfondie, avec tri et filtres : **⌘⇧F** ouvre la liste et son champ « Filtrer ces notes… ».
 
+**À faire** : dans le volet des carnets (ou ⌘K), « À faire » rassemble toutes les cases `[ ]` non cochées de toutes vos notes, groupées par note. Cochez-en une : seule cette ligne de la note change, et « Annuler » est proposé.
+
 **Quand la recherche par idée ne suffit pas** : elle compare des mots, pas le sens. Si vous avez décrit l'idée avec des mots très différents, demandez à votre IA (partie 6), qui comprend le sens.
 
 ---
@@ -135,6 +153,11 @@ Prenez dix minutes pour la lire : rangez, reliez les rapprochements qui ont du s
 - **Vos propres questions** : certains jours, la page d'accueil affiche une question que vous avez écrite un jour dans une note, avec le lien vers elle. Une invitation à y répondre.
 - **« Vous étiez ici »** : une note se rouvre à l'endroit exact où vous l'aviez laissée.
 
+### Remonter le temps, et écouter
+
+- **Versions précédentes** (ⓘ ou ⌘K) : l'historique de la note, une ligne par version enregistrée. Relisez-en une, puis « Restaurer cette version » si vous la voulez ; la version actuelle reste dans l'historique, et « Annuler » est proposé.
+- **Écouter cette note** (ⓘ ou ⌘K) : lecture à voix haute par une voix installée sur votre appareil. Les voix en ligne ne sont jamais utilisées : le texte ne quitte pas l'appareil.
+
 ---
 
 ## 6. Penser avec votre IA
@@ -154,6 +177,11 @@ C'est là que Carnet devient un second cerveau : plus vous y déposez d'idées, 
 - *« Quelles idées ai-je eues il y a plus de six mois et jamais reprises ? »*
 
 Demandez toujours à l'IA de **citer les notes** qu'elle utilise : vous pourrez vérifier, et ouvrir la note dans Carnet.
+
+### Copier pour une IA, et votre portrait
+
+- **Copier pour une IA** (ⓘ ou ⌘K) : la note ouverte, puis les notes vers lesquelles elle mène, celles qui mènent à elle et ses notes apparentées, copiées en Markdown (40 000 caractères au plus, jamais le carnet « Privé »). Collez-le dans Claude, Gemini ou ChatGPT, même sans aucune connexion installée.
+- **Votre portrait** : la copie dans le Drive commence par `_portrait.md`, calculé à partir de vos notes : ce qui vous occupe ces 30 derniers jours, vos thèmes de fond, vos carnets et projets actifs, vos idées les plus reliées, vos mots à vous (noms, projets, personnes), les questions que vous vous êtes posées cette année et votre rythme. Demandez à NotebookLM « lis d'abord mon portrait » : ses réponses seront moins banales.
 
 ### Du Drive vers vos notes
 

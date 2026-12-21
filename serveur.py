@@ -14,6 +14,7 @@ import mimetypes
 import os
 import re
 import shutil
+import subprocess
 import threading
 from datetime import datetime, timezone
 from http import HTTPStatus
@@ -34,13 +35,14 @@ FICHIERS_STATIQUES = {
     "/icone.png": "icone.png", "/manifest.webmanifest": "manifest.webmanifest",
     "/depot-github.js": "depot-github.js", "/liens.js": "liens.js", "/graphe.js": "graphe.js",
     "/demo.json": "demo.json", "/demo-en.json": "demo-en.json", "/langue.js": "langue.js",
-    "/voix.js": "voix.js",
+    "/voix.js": "voix.js", "/atelier.js": "atelier.js",
 }
 # Built-in dictation (Whisper): the library and its runtime, kept in app/vendor/.
 FICHIERS_VOIX = ("transformers.js", "ort-wasm-simd-threaded.asyncify.mjs", "ort-wasm-simd-threaded.asyncify.wasm")
 FICHIERS_STATIQUES.update({f"/vendor/{nom}": f"vendor/{nom}" for nom in FICHIERS_VOIX})
 HOTES_AUTORISES = {"localhost", "127.0.0.1", "[::1]"}
 LONGUEUR_EXTRAIT = 160
+STADES = ("graine", "pousse", "projet")  # l'idée qui mûrit (clé « stade » de l'en-tête)
 MAX_RESULTATS = 1000
 TAILLE_MAX_PIECE_JOINTE = 50 * 1024 * 1024
 
@@ -152,6 +154,7 @@ class Index:
             "cree": meta.get("cree"),
             "modifie": meta.get("modifie"),
             "epingle": meta.get("epingle") == "oui",
+            "stade": meta.get("stade", "") if meta.get("stade") in STADES else "",
             "url": meta.get("url", ""),
             "source": meta.get("source", ""),
             "extrait": extrait,
@@ -171,6 +174,70 @@ class Index:
     def liste(self):
         notes = sorted(self.notes.values(), key=lambda n: n["meta"].get("modifie", ""), reverse=True)
         return [self.resume(n) for n in notes]
+
+    def versions(self, id_note, version=None):
+        """Les versions précédentes d'une note, tirées de l'historique git du dossier des notes.
+
+        Sans `version` : la liste [{version, date, titre, extrait}], de la plus récente à la plus ancienne,
+        sans les versions identiques à la suivante ni à l'actuelle. Avec `version` : cette version complète.
+        Pas de git (ou pas de dépôt) : liste vide."""
+        note = self.notes.get(id_note)
+        if not note:
+            return None
+        if not (self.racine / ".git").exists() or not shutil.which("git"):
+            return [] if version is None else None
+        try:
+            relatif = Path(note["chemin"]).resolve().relative_to(self.racine.resolve()).as_posix()
+            sortie = subprocess.run(
+                ["git", "-c", "core.quotepath=off", "-C", str(self.racine), "log", "--follow", "-n", "60",
+                 "--format=%x1e%H%x09%aI", "--name-only", "--", relatif],
+                capture_output=True, text=True, timeout=15, check=True).stdout
+        except (ValueError, OSError, subprocess.SubprocessError):
+            return [] if version is None else None
+        commits = []
+        for bloc in sortie.split("\x1e")[1:]:
+            lignes = [l for l in bloc.split("\n") if l.strip()]
+            if len(lignes) < 2 or "\t" not in lignes[0]:
+                continue
+            empreinte, date = lignes[0].split("\t", 1)
+            commits.append((empreinte, date, lignes[1]))
+
+        def lire(empreinte, chemin):
+            try:
+                texte = subprocess.run(["git", "-C", str(self.racine), "show", f"{empreinte}:{chemin}"],
+                                       capture_output=True, text=True, timeout=10, check=True).stdout
+            except (OSError, subprocess.SubprocessError):
+                return None
+            return stockage.analyser(texte)
+
+        if version is not None:
+            if not re.fullmatch(r"[0-9a-f]{40}", version or ""):
+                return None
+            for empreinte, date, chemin in commits:
+                if empreinte == version:
+                    lu = lire(empreinte, chemin)
+                    if not lu:
+                        return None
+                    meta, contenu = lu
+                    return {"version": empreinte, "date": date, "titre": meta.get("titre", ""), "contenu": contenu}
+            return None
+        resultat = []
+        precedente = (note["meta"].get("titre", ""), note["contenu"].strip())
+        for empreinte, date, chemin in commits:
+            lu = lire(empreinte, chemin)
+            if not lu:
+                continue
+            meta, contenu = lu
+            cle = (meta.get("titre", ""), contenu.strip())
+            if cle == precedente:
+                continue
+            precedente = cle
+            premiere = next((texte_simple(l) for l in contenu.split("\n") if re.search(r"\w", texte_simple(l))), "")
+            resultat.append({"version": empreinte, "date": date, "titre": meta.get("titre", ""),
+                             "extrait": premiere[:LONGUEUR_EXTRAIT], "taille": len(contenu)})
+            if len(resultat) >= 30:
+                break
+        return resultat
 
     def contenus(self):
         """Le texte de toutes les notes (hors corbeille), pour les liens et le graphe."""
@@ -238,6 +305,8 @@ class Index:
             "cree": donnees.get("cree") or maintenant,
             "modifie": donnees.get("modifie") or maintenant,
         }
+        if donnees.get("stade") in STADES:
+            meta["stade"] = donnees["stade"]
         return self.enregistrer(meta, donnees.get("contenu", ""))
 
     def modifier(self, id_note, donnees):
@@ -256,6 +325,11 @@ class Index:
                 meta["epingle"] = "oui"
             else:
                 meta.pop("epingle", None)
+        if "stade" in donnees:
+            if donnees["stade"] in STADES:
+                meta["stade"] = donnees["stade"]
+            else:
+                meta.pop("stade", None)
         contenu = donnees.get("contenu", note["contenu"])
         # Épingler ou déplacer seulement ne compte pas comme une modification du texte.
         if any(k in donnees for k in ("titre", "contenu", "tags")):
@@ -632,6 +706,14 @@ class Gestionnaire(SimpleHTTPRequestHandler):
                 if not index.supprimer(cible):
                     raise ErreurApi(HTTPStatus.NOT_FOUND, "Note introuvable.")
                 return self.envoyer_json(HTTPStatus.OK, {"ok": True})
+
+        # --- versions précédentes d'une note (historique git) ---
+        if route == "notes" and action == "versions" and methode == "GET" and cible:
+            version = requete.get("v", [None])[0]
+            resultat = index.versions(cible, version)
+            if resultat is None:
+                raise ErreurApi(HTTPStatus.NOT_FOUND, "Version introuvable.")
+            return self.envoyer_json(HTTPStatus.OK, resultat)
 
         # --- carnets ---
         if route == "carnets" and action is None:

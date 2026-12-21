@@ -23,6 +23,14 @@ On a Mac, in Safari, the microphone starts dictation directly: provisional words
 
 **Tip**: start with one or two precise keywords ("essay project", "Ricci", someone's name). That is what later lets Carnet find the note and connect it.
 
+**While you walk**, the screen stays on and the phone gives a tiny buzz each time a sentence is written: you can keep it in your pocket. The voice note takes the title of its first sentence (without the "so", "um"…), and a word Whisper misheard is replaced by the one you usually write, taken from your titles and the names in your notes ("Kaneman" becomes "Kahneman").
+
+### From the icon, or from any app
+
+- **Long press on Carnet's icon** (installed on the phone): *New voice note* opens straight into dictation, *Daily note* opens today's note.
+- **Share to Carnet**: in any app (a web page, a photo, a PDF, a voice memo), tap *Share* and choose Carnet. The text, the link and the files become a new note. See [the phone guide](telephone.md).
+- **Offline**: once installed, Carnet opens even without network; changes are sent when it is back.
+
 ### Deleting, and finding the bin
 
 The **bin icon** in the top bar, next to the paperclip, moves the open note to the bin at once, with no question: the note folds away and a bubble offers "Cancel" (it comes back) and "See the bin" for 7 seconds. With no note open, the same icon opens the bin. The bin is also near the top of the notebooks drawer, and in ⌘K. Nothing is ever deleted for good: open a note in the bin to restore it.
@@ -57,6 +65,14 @@ When you have dictated or written a note from the home page, Carnet compares it 
 - **Keep separate**: nothing changes.
 
 That is what prevents a hundred scattered notes on the same subject. The question is asked only once per note.
+
+### "This note covers two topics"
+
+When a new note finds no older note it continues, and it clearly talks about two unrelated things (a video plan, then a leaking tap), Carnet offers to **split** it: each part becomes its own note, linked to the other by a "See also:" line. *Undo* puts everything back. It only happens on a tap.
+
+### Seeds, growing ideas, projects
+
+Every note born from the microphone, the home page or a share is a **seed**. In ⓘ, *Stage* lets you mark it *Growing*, then *Project* (or no stage at all). The home page shows *Seeds to grow (N)*; ⌘K lists *Seeds to grow*, *Growing ideas* and *Projects*. Once a week, open the seeds: delete, link, or let one grow.
 
 ### Notebooks, stacks and tags
 
@@ -112,6 +128,8 @@ Everything goes through **⌘K** (or the "Search or go to…" pill at the top):
 
 For a deeper search, with sorting and filters: **⌘⇧F** opens the list and its "Filter these notes…" field.
 
+**To do**: in the notebooks drawer (or ⌘K), *To do* gathers every unticked `[ ]` box of all your notes, grouped by note. Tick one there: only that line of the note changes, and *Undo* is offered.
+
 **When search by idea is not enough**: it compares words, not meaning. If you described the idea with very different words, ask your AI (part 6), which understands meaning.
 
 ---
@@ -135,6 +153,11 @@ Take ten minutes to read it: file, link the connections that make sense, and add
 - **Your own questions**: some days, the home page shows a question you once wrote in a note, with a link to it. An invitation to answer it.
 - **"You were here"**: a note reopens exactly where you left it.
 
+### Going back in time, and listening
+
+- **Previous versions** (ⓘ or ⌘K): the history of the note, one entry per saved version. Read one, then *Restore this version* if you want it back; the current version stays in the history, and *Undo* is offered.
+- **Listen to this note** (ⓘ or ⌘K): read aloud by a voice installed on your device. Online voices are never used, so the text does not leave the device.
+
 ---
 
 ## 6. Think with your AI
@@ -154,6 +177,11 @@ This is where Carnet becomes a second brain: the more ideas you drop into it, th
 - *"Which ideas did I have more than six months ago and never come back to?"*
 
 Always ask the AI to **cite the notes** it uses: you can check, and open the note in Carnet.
+
+### Copy for an AI, and your portrait
+
+- **Copy for an AI** (ⓘ or ⌘K): the open note, then the notes it links to, the ones that link to it and the related ones, copied as Markdown (40,000 characters at most, never the "Privé" notebook). Paste it into Claude, Gemini or ChatGPT, even without any connection set up.
+- **Your portrait**: the Drive copy starts with `_portrait.md`, computed from your notes: what occupies you these last 30 days, your recurring themes, your active notebooks and projects, your most connected ideas, your own words (names, projects, people), the questions you asked yourself this year, and your rhythm. Ask NotebookLM *"read my portrait first"*: its answers will sound less generic.
 
 ### From Drive to your notes
 

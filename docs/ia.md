@@ -46,7 +46,7 @@ When Claude Code is opened in the `carnet` folder itself, `CLAUDE.md` tells it h
 
 `export_gemini.py` writes a **read-only copy** of your notes into Google Drive, in a form Gemini reads well:
 
-- one Markdown file per notebook (`<Stack> - <Notebook>.md`), plus `_sommaire.md`, a guide to the whole set;
+- one Markdown file per notebook (`<Stack> - <Notebook>.md`), plus `_sommaire.md`, a guide to the whole set, and `_portrait.md`, a **portrait of your thinking**: what occupies you lately (30 days), your recurring themes, your active notebooks and the stage of your ideas, your most connected notes, your own words (names, projects, people), your questions of the year and your rhythm. Only counts of words, titles and sentences taken from the exported notes: nothing is interpreted;
 - each note with its title, notebook, stack, tags, dates and source page, then its content;
 - links spelled out under each note: **Liens vers** (links to), **Cité par** (backlinks) and **Notes apparentées** (related notes), computed with the same rules as the app.
 
@@ -68,6 +68,10 @@ When Claude Code is opened in the `carnet` folder itself, `CLAUDE.md` tells it h
 
 - **NotebookLM** ([notebooklm.google.com](https://notebooklm.google.com)): create a notebook, *Add sources › Google Drive*, select the files of *Carnet pour Gemini*, including `_sommaire.md`. Answers cite your notes. A new notebook in Carnet creates a new file: add it as a source by hand.
 - **Gemini app**: type `@Google Drive` and ask your question about your notes.
+
+## Without any connection: *Copy for an AI*
+
+In ⓘ (or ⌘K), **Copy for an AI** puts on the clipboard the open note, then the notes it links to, the ones that link to it and the related ones, as Markdown (40,000 characters at most; never the "Privé" notebook nor notes that look like credentials). Paste it into any chat: Claude, Gemini, ChatGPT. Nothing is sent by Carnet itself.
 
 ## The drop box: from Gemini (or anywhere) to your notes
 

@@ -32,7 +32,7 @@ url: https://exemple.org/article
 Contenu en Markdown…
 ```
 
-- Une seule ligne par clé ; `tags` séparés par des virgules ; dates ISO 8601 UTC. `source`, `url`, `auteur` facultatifs ; toute autre clé est conservée. `epingle: oui` (raccourcis), `supprime: <date>` (corbeille).
+- Une seule ligne par clé ; `tags` séparés par des virgules ; dates ISO 8601 UTC. `source`, `url`, `auteur` facultatifs ; toute autre clé est conservée. `epingle: oui` (raccourcis), `stade: graine | pousse | projet` (où en est l'idée ; une note née de l'accueil, du micro ou d'un partage commence en `graine`), `supprime: <date>` (corbeille).
 - Nom du fichier : `<titre-en-slug>-<id>.md` ; il change au renommage, l'`id` jamais. Notes sans carnet à la racine de `notes/`.
 - Liens : `[[Titre]]`, `[[Titre|texte]]`, `[[Titre#Section]]` ; `![[Titre]]` seul sur sa ligne intègre la note. Titres comparés sans majuscules ; à titre égal, la plus récente gagne. Rien n'est cherché dans le code.
 - Carnets particuliers : **Modèles** (`{{date}}`, `{{date-longue}}`, `{{heure}}`, `{{titre}}`), **Journal** (notes du jour `AAAA-MM-JJ`), **Privé** (jamais exporté pour Gemini, jamais de question tirée sur l'accueil).
@@ -49,6 +49,8 @@ Contenu en Markdown…
 | `app/app.js` | Interface : thème, volets, accueil, palette ⌘K, liste, note, sauvegarde, carnets, corbeille, recherche, graphe, les dix détails, version en ligne |
 | `app/editeur.js` | Éditeur visuel `Editeur` (`contenteditable`), barre flottante, « + » des blocs, listes, collage, pièces jointes, dictée, encre fraîche |
 | `app/markdown.js` | `Markdown.rendre()` (Markdown → DOM) et `Markdown.depuisDom()` (DOM → Markdown), sans perte |
+| `app/atelier.js` | L'atelier (même fichier dans l'app personnelle de l'auteur) : partage vers l'app, raccourcis de l'icône, vocabulaire de la dictée, vrai titre des notes vocales, À faire, versions, découpage, écoute, copier pour une IA, stades |
+| `app/sw.js` | Service worker (en ligne seulement) : hors ligne et réception des partages (`share_target` du manifeste) |
 | `app/liens.js` | `Liens` : liens, rétroliens, mentions, apparentées (TF-IDF), `proches()` (marge qui murmure), données du graphe |
 | `app/graphe.js` | `Graphe` : graphe de forces sur `<canvas>` |
 | `app/depot-github.js` | Version en ligne : `DepotGithub`, portage de `Index` et `stockage.py` sur l'API GitHub ; mode démo (faux GitHub nourri par `demo.json`) |
@@ -65,13 +67,20 @@ Contenu en Markdown…
 
 **Serveur** : `ThreadingHTTPServer`. Toutes les écritures passent par `Index.enregistrer()` (écriture atomique, puis renommage ou déplacement). Recherche : tous les mots présents, poids 10 pour le titre, 1000 résultats au plus. Un carnet = un dossier ; renommer un carnet réécrit l'en-tête `carnet:` de ses notes sans changer leur date. **macOS ignore les majuscules et la forme des accents dans les noms de fichiers** : comparer avec `os.path.samefile`, noms de carnets en NFC et `casefold`.
 
-**API JSON** : `GET /api/notes`, `GET|PUT|DELETE /api/notes/<id>`, `POST /api/notes`, `GET /api/contenus`, `GET /api/recherche?q=…&titres=1`, `GET|POST /api/carnets`, `PUT|DELETE /api/carnets/<nom>`, `PUT /api/piles`, `GET /api/corbeille[/<id>]`, `POST /api/corbeille/<id>/restaurer`, `POST /api/pieces-jointes` (corps brut, nom dans `X-Nom-Fichier`). `modifie` n'est mis à jour que pour le titre, le contenu ou les tags.
+**API JSON** : `GET /api/notes`, `GET|PUT|DELETE /api/notes/<id>`, `POST /api/notes`, `GET /api/notes/<id>/versions[?v=<commit>]` (historique git de `notes/`), `GET /api/contenus`, `GET /api/recherche?q=…&titres=1`, `GET|POST /api/carnets`, `PUT|DELETE /api/carnets/<nom>`, `PUT /api/piles`, `GET /api/corbeille[/<id>]`, `POST /api/corbeille/<id>/restaurer`, `POST /api/pieces-jointes` (corps brut, nom dans `X-Nom-Fichier`). `modifie` n'est mis à jour que pour le titre, le contenu ou les tags.
 
 **La voix d'abord** (argument principal du projet) : l'accueil montre la salutation, un grand micro (`#accueil-micro`) et « Parlez, j'écris. », puis « ou écrire… ». `dicterNouvelleNote()` crée une note datée et y place le curseur ; dans Safari elle lance la dictée d'Apple (`Editeur.dicter()`) ; ailleurs, la **dictée intégrée** : Whisper sur l'appareil, dans un worker (`app/voix.js`, Transformers.js et ONNX Runtime dans `app/vendor/`, voir `app/vendor/LISEZMOI.md`). La voix est découpée en phrases à chaque pause et transcrite localement ; le modèle (`onnx-community/whisper-base` 77 Mo par défaut, `whisper-small` 249 Mo dans ⌘K) est téléchargé de huggingface.co après accord, puis gardé dans le navigateur. Ne jamais remplacer cela par une reconnaissance vocale qui enverrait la voix à un tiers.
 
 **Après la dictée** : une note née depuis l'accueil (`notesNouvelles`) est comparée aux autres par `Liens.proches` (seuil 0,22, au moins 8 mots), 6 s après la dernière frappe ou en la quittant ; une bulle propose de l'ajouter à la fin de la note qu'elle prolonge (`ajouterALaSuite` : texte recopié sous « *Ajouté le …* », note mise à la corbeille, « Annuler » défait les deux). À la première ouverture d'une semaine, `verifierRevue` crée la « Revue de la semaine » précédente (tag `revue`, carnet « Journal ») : nouvelles notes et première phrase, notes reprises, à ranger, rapprochements. « Privé », « Modèles » et les notes qui ressemblent à des identifiants en sont exclus. Rien n'est fusionné ni relié sans clic.
 
 **Recherche par idée** : dans la palette, `notesParIdee` ajoute le groupe « Par idée » (jusqu'à 5 notes, `Liens.proches` sur la phrase tapée, seuil 0,08) avec la phrase qui en parle (`phraseQuiParle`, mots de `Liens.motsUtiles`).
+
+**L'atelier** (`app/atelier.js`, objet `Atelier`, chargé avant `app.js` dont il utilise l'état) :
+- **Capture** : `share_target` du manifeste → POST `./?partage` → `sw.js` range texte, lien et fichiers dans le cache `carnet-partage` → `?partage=<id>` → note neutre. Raccourcis de l'icône `?dicter` et `?jour`. Hors ligne : `sw.js`, réseau d'abord (gros fichiers de `vendor/` en cache d'abord), cache nommé d'après le dossier de l'app (deux apps sur la même origine ne s'effacent pas). Jamais en `localhost`.
+- **Dictée** : écran allumé (Wake Lock) et vibration à chaque phrase ; `corrigerDictee` (mot inconnu des notes → mot des titres ou nom propre à 1-2 lettres de clé phonétique ; Whisper de Transformers.js n'accepte pas de vocabulaire d'amorce) ; `nommerNoteVocale` (titre « Note vocale, … » de moins d'un jour → première phrase).
+- **À faire** (cases non cochées, hors « Modèles » et code ; cocher ne change que la ligne), **versions** (`/api/notes/<id>/versions` ; en ligne : commits GitHub), **découpage** (note neuve ≥ 90 mots, sans titres ni listes, deux parties de cosinus TF-IDF < 0,05 → « Séparer »), **écoute** (voix `localService` seulement), **copier pour une IA** (note + liens + rétroliens + apparentées, sans « Privé », 40 000 caractères), **stades** (ⓘ, accueil « À faire mûrir », vue `stade`).
+- `export_gemini.py` écrit aussi `_portrait.md` (thèmes récents et de fond, carnets actifs, stades, idées les plus reliées hors sommaires et revues, noms propres, questions, rythme).
+- Rien ne se fait sans clic ; tout ce qui change une note passe par l'API habituelle, avec « Annuler ».
 
 **Interface** : références DOM dans l'objet `el` ; listes reconstruites avec `replaceChildren()` ; `modifications()` n'envoie que ce qui a changé, les sauvegardes passent une par une dans `fileSauvegarde`. Préférences de l'appareil dans `localStorage` (`carnet-theme`, `carnet-prenom`, `carnet-volets`, `carnet-positions`, `carnet-ouvertures`…), jamais dans les notes.
 
@@ -95,7 +104,7 @@ Contenu en Markdown…
   - contenu des notes toujours inséré avec `textContent`, jamais `innerHTML` (seule exception : `insertHTML` dans `editeur.js`, sur des éléments construits par nous) ;
   - liens acceptés : `http(s)`, `mailto`, pièces jointes ; images : `http(s)` et pièces jointes ;
   - le serveur refuse un `Host` non local et les écritures qui ne sont pas en `application/json` ; aucun chemin ne peut sortir de `notes/` ; pièces jointes servies avec une CSP `sandbox` ;
-  - CSP de la page : nos fichiers et `api.github.com` seulement. **Ne jamais ajouter de script, police ou service extérieur** ;
+  - CSP de la page : nos fichiers, `api.github.com`, et `huggingface.co` / `*.hf.co` en lecture pour le modèle de dictée (des données, jamais du code). **Ne jamais ajouter de script, police ou service extérieur** ;
   - dictée : jamais dans un navigateur qui enverrait la voix à un tiers (Safari seulement).
 - **Accessibilité** : clavier partout, boutons étiquetés, `<dialog>` natifs, transitions coupées si le système demande moins d'animations.
 - **Dates** affichées avec `Intl.DateTimeFormat('fr-FR')`, stockées en ISO UTC.

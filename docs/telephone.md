@@ -92,6 +92,14 @@ Copy the key (`github_pat_…`) and keep it somewhere safe, such as your passwor
 
 At the bottom of the notebooks drawer, the sync status says when everything is saved on GitHub. *Déconnecter cet appareil* forgets the key on that device.
 
+## Share, shortcuts and offline
+
+Once Carnet is on the home screen (installed from Chrome on Android):
+
+- **Share to Carnet**: in any app, *Share* › **Carnet**. A web page gives its title and link, a photo or a PDF becomes an attachment, a selected text becomes the note. The note is created on the phone and sent with the next commit. (Sharing to a web app works on Android; Safari on iPhone does not offer it yet.)
+- **Long press on the icon**: *New voice note* (opens straight into dictation) and *Daily note*. If the browser blocks the microphone until you touch the screen, a *Speak* bubble appears: one tap and dictation starts.
+- **Offline**: a small service worker keeps the app's own files on the phone, so Carnet opens instantly, even in the metro. Your notes were already kept in the browser; changes wait there until the network is back. The service worker only handles Carnet's own files, never anything from another site.
+
 ## Dictating notes while walking
 
 This is what Carnet is built for. On the home page, tap the **microphone**: a note named after the date and time is created, and you speak. The text arrives sentence by sentence, each time you pause, and is saved as you go. The 🎤 button at the top does the same in any note.
@@ -99,6 +107,8 @@ This is what Carnet is built for. On the home page, tap the **microphone**: a no
 - **The first time**, Carnet asks before downloading its speech model (Whisper, 77 MB, from Hugging Face), and the browser asks for the microphone. Do it on Wi-Fi. Afterwards it works offline.
 - **Your voice never leaves the phone**: Whisper runs in the page itself. Only the model was downloaded.
 - **More accuracy**: ⌘K (or the search pill) › *Dictation: accurate model* (249 MB). It makes fewer mistakes on names and technical words, but is slower on a phone.
+- **Walking mode**: during dictation the screen stays on, and the phone buzzes briefly each time a sentence is written.
+- **Your own words**: a word Whisper mishears is corrected with the words of your titles and the names in your notes, and the voice note takes the title of its first sentence.
 - **On a Mac in Safari**, Carnet uses Apple's dictation instead, which writes live as you speak.
 
 You can still use your keyboard's own microphone if you prefer.

@@ -32,6 +32,18 @@ class Export(AvecDossier):
         self.assertNotIn("## Code du coffre", tout)
         self.assertNotIn("## Accès banque", tout)
 
+    def test_portrait(self):
+        ecrire(self.notes, "Marcher pour penser", "Idées", "Les meilleures idées viennent en marchant. Faut-il marcher chaque matin ?\n")
+        ecrire(self.notes, "Code du coffre", "Privé", "1234\n")
+        sortie_dossier = self.dossier / "drive"
+        code, _, erreurs = lancer("export_gemini.py", "--notes", self.notes, "--dossier", sortie_dossier)
+        self.assertEqual(code, 0, erreurs)
+        portrait = (sortie_dossier / "_portrait.md").read_text(encoding="utf-8")
+        self.assertIn("# Portrait de ma pensée", portrait)
+        self.assertIn("Faut-il marcher chaque matin ?", portrait)
+        self.assertNotIn("coffre", portrait)
+        self.assertIn("_portrait.md", (sortie_dossier / "_sommaire.md").read_text(encoding="utf-8"))
+
 
 if __name__ == "__main__":
     unittest.main()
