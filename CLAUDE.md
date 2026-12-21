@@ -52,7 +52,7 @@ Contenu en Markdown…
 | `app/atelier.js` | L'atelier (même fichier dans l'app personnelle de l'auteur) : partage vers l'app, raccourcis de l'icône, vocabulaire de la dictée, vrai titre des notes vocales, À faire, versions, découpage, écoute, copier pour une IA, stades |
 | `app/sw.js` | Service worker (en ligne seulement) : hors ligne et réception des partages (`share_target` du manifeste) |
 | `app/liens.js` | `Liens` : liens, rétroliens, mentions, apparentées (TF-IDF), `proches()` (marge qui murmure), données du graphe |
-| `app/graphe.js` | `Graphe` : graphe de forces sur `<canvas>` |
+| `app/graphe.js` | `Graphe` : graphe de forces sur `<canvas>`. Chaque carnet forme une île (cohésion, halo d'une teinte, nom en italique) ; un clic met une note en lumière (liens fléchés selon `de` de `Liens.graphe`, carte `#graphe-carte`), un second l'ouvre ; Échap éteint d'abord. Textes par `Langue.t` |
 | `app/depot-github.js` | Version en ligne : `DepotGithub`, portage de `Index` et `stockage.py` sur l'API GitHub ; mode démo (faux GitHub nourri par `demo.json`) |
 | `app/demo.json`, `app/demo-en.json` | Notes d'exemple empaquetées (générées par `scripts/construire_demo.py` depuis `demo/notes/` et `demo/notes-en/`) |
 | `import_evernote.py` | Import des `.enex` (ENML → Markdown, pièces jointes, sans doublon) |

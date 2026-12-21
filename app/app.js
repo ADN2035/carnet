@@ -155,6 +155,7 @@ const el = {
   grapheFermer: document.getElementById('graphe-fermer'),
   grapheCanvas: document.getElementById('graphe-canvas'),
   grapheInfo: document.getElementById('graphe-info'),
+  grapheCarte: document.getElementById('graphe-carte'),
   grapheLegende: document.getElementById('graphe-legende'),
 };
 
@@ -2474,15 +2475,72 @@ function dessinerGraphe() {
     couleur: couleurNoeud,
     opacite: (noeud) => OPACITES[resumes.has(noeud.id) ? patine(resumes.get(noeud.id)) : 0],
     centre: grapheCentre,
-    surClic: async (id) => {
-      fermerGraphe();
-      await ouvrirNoteParId(id);
+    groupe: (noeud) => noeud.carnet || '',
+    nomGroupe: (cle) => cle || tx('Sans carnet'),
+    surSelection: afficherCarteGraphe,
+    zoneLibre: () => {
+      const cadre = el.grapheCanvas.getBoundingClientRect();
+      const entete = el.vueGraphe.querySelector('.graphe-entete').getBoundingClientRect();
+      const bas = Math.min(el.grapheInfo.getBoundingClientRect().top, el.grapheLegende.getBoundingClientRect().top || Infinity);
+      return {
+        haut: Math.max(0, entete.bottom - cadre.top + 6),
+        bas: Math.min(cadre.height, (Number.isFinite(bas) && bas > cadre.top ? bas - cadre.top : cadre.height) - 6),
+      };
     },
+    surClic: ouvrirDepuisGraphe,
   });
+  afficherCarteGraphe(null);
+}
+
+async function ouvrirDepuisGraphe(id) {
+  fermerGraphe();
+  await ouvrirNoteParId(id);
+}
+
+/** La petite carte de la note mise en lumière dans le graphe (texte seulement, textContent). */
+function afficherCarteGraphe(noeud, entourage) {
+  const carte = el.grapheCarte;
+  if (!noeud) {
+    carte.hidden = true;
+    return;
+  }
+  const pile = pileDuCarnet(noeud.carnet);
+  const lieu = creer('p', 'graphe-carte-lieu');
+  const point = creer('span', 'graphe-pastille');
+  point.style.background = couleurNoeud(noeud);
+  lieu.append(point, [noeud.carnet || tx('Sans carnet'), pile?.nom].filter(Boolean).join(' · '));
+  const titre = creer('h3', 'graphe-carte-titre');
+  titre.textContent = noeud.titre || tx('Sans titre');
+  const resume = notes.find((n) => n.id === noeud.id);
+  const extrait = creer('p', 'graphe-carte-extrait');
+  extrait.textContent = resume?.extrait || '';
+  extrait.hidden = !extrait.textContent;
+  const liens = creer('p', 'graphe-carte-liens');
+  const morceaux = [`∵ ${entourage.entrants}`, `∴ ${entourage.sortants}`];
+  if (entourage.proches) morceaux.push(txn(entourage.proches, '{0} apparentée', '{0} apparentées'));
+  liens.textContent = morceaux.join('   ·   ');
+  liens.title = tx('∵ notes qui mènent à elle · ∴ notes vers lesquelles elle mène');
+  const actions = creer('div', 'graphe-carte-actions');
+  const ouvrir = creer('button', 'graphe-carte-ouvrir');
+  ouvrir.type = 'button';
+  ouvrir.textContent = tx('Ouvrir la note');
+  ouvrir.addEventListener('click', () => ouvrirDepuisGraphe(noeud.id));
+  actions.append(ouvrir);
+  if (grapheCentre !== noeud.id) {
+    const autour = creer('button', 'graphe-carte-autour');
+    autour.type = 'button';
+    autour.textContent = tx('Autour d’elle');
+    autour.title = tx('Le graphe de cette note et de ses voisines');
+    autour.addEventListener('click', () => ouvrirGraphe(noeud.id));
+    actions.append(autour);
+  }
+  carte.replaceChildren(lieu, titre, extrait, liens, actions);
+  carte.hidden = false;
 }
 
 function fermerGraphe() {
   Graphe.arreter();
+  el.grapheCarte.hidden = true;
   el.vueGraphe.hidden = true;
   el.page.hidden = false;
   document.body.classList.remove('graphe-ouvert');
@@ -3412,7 +3470,9 @@ document.addEventListener('keydown', (e) => {
     if (!el.panneauInfo.hidden) {
       basculerInfo(false);
       el.btnInfo.focus();
-    } else if (!el.vueGraphe.hidden) fermerGraphe();
+    } else if (!el.vueGraphe.hidden) {
+      if (!Graphe.deselectionner()) fermerGraphe();
+    }
     else if (Atelier.fermerTaches()) return;
     else if (voletsOuverts()) fermerVolets();
     return;
