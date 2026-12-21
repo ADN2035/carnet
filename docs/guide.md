@@ -23,6 +23,10 @@ On a Mac, in Safari, the microphone starts dictation directly: provisional words
 
 **Tip**: start with one or two precise keywords ("essay project", "Ricci", someone's name). That is what later lets Carnet find the note and connect it.
 
+### Deleting, and finding the bin
+
+The **bin icon** in the top bar, next to the paperclip, moves the open note to the bin at once, with no question: the note folds away and a bubble offers "Cancel" (it comes back) and "See the bin" for 7 seconds. With no note open, the same icon opens the bin. The bin is also near the top of the notebooks drawer, and in ⌘K. Nothing is ever deleted for good: open a note in the bin to restore it.
+
 ### Photos, PDFs and other files
 
 Tap the **paperclip** in the top bar, next to the microphone (or ⌘K › "Attach a photo or a file…"). In an open note, the files go where the cursor is, each on its own line. From the home page, choosing a file creates a new note named after it ("Photo, Dec 21 at 10:52 a.m." for a phone photo). On a phone, the paperclip offers the camera, the gallery and your files. You can also paste an image, or drag a file into the note. Images show in the note; a PDF or any other file is a small card that opens with a click.

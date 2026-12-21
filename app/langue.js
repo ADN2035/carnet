@@ -291,6 +291,8 @@ const Langue = (() => {
     'Revue de la semaine du {0}': 'Weekly review, week of {0}',
     'Revue de la semaine': 'Weekly review',
     'Par idée': 'By idea',
+    'Ouvrir la corbeille': 'Open the bin',
+    'Voir la corbeille': 'See the bin',
     'Joindre une photo, un PDF ou un fichier': 'Attach a photo, a PDF or a file',
     'Joindre une photo ou un fichier': 'Attach a photo or a file',
     'Joindre une photo ou un fichier…': 'Attach a photo or a file…',

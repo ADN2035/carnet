@@ -103,6 +103,7 @@ const el = {
   fichier: document.getElementById('fichier'),
   fichierAccueil: document.getElementById('fichier-accueil'),
   btnJoindre: document.getElementById('btn-joindre'),
+  btnCorbeille: document.getElementById('btn-corbeille'),
   zone: document.getElementById('zone'),
   source: document.getElementById('source'),
   statut: document.getElementById('statut'),
@@ -923,6 +924,7 @@ function afficherNote() {
   el.accueil.hidden = true;
   el.note.hidden = false;
   el.btnInfo.hidden = false;
+  majBtnCorbeille();
   el.page.scrollTop = 0;
   const corbeilleOuverte = !!n.dansCorbeille;
   el.bandeauCorbeille.hidden = !corbeilleOuverte;
@@ -1122,6 +1124,7 @@ function fermerNote() {
   el.panneauLiens.hidden = true;
   el.note.hidden = true;
   el.btnInfo.hidden = true;
+  majBtnCorbeille();
   basculerInfo(false);
   el.statut.textContent = '';
   el.accueil.hidden = false;
@@ -1297,7 +1300,10 @@ async function supprimerNoteActive() {
     afficherListe();
     if (suivante) await ouvrirNote(suivante);
     else fermerNote();
-    afficherAnnulation(tx('« {0} » est dans la corbeille.', titre), () => annulerSuppression(id));
+    afficherProposition(tx('« {0} » est dans la corbeille.', titre), [
+      { libelle: tx('Annuler'), faire: () => annulerSuppression(id) },
+      { libelle: tx('Voir la corbeille'), faire: () => choisirVue('corbeille') },
+    ], 7000);
   } catch (e) {
     afficherAlerte(tx('Impossible de supprimer la note : {0}', e.message));
   } finally {
@@ -2095,7 +2101,6 @@ function commandesPalette() {
     { cle: 'prenom', libelle: tx('Mon prénom…'), icone: 'i-plume', mots: 'nom salutation bonjour accueil reglages name greeting' },
     { cle: 'accueil', libelle: "Page d'accueil", icone: 'i-plume' },
     { cle: 'corbeille', libelle: 'Corbeille', icone: 'i-corbeille', mots: 'supprimees restaurer' },
-    n && { cle: 'supprimer', libelle: tx('Mettre cette note à la corbeille'), icone: 'i-corbeille' },
   ].filter(Boolean).map((c) => ({ type: 'commande', groupe: tx('Commandes'), ...c }));
 }
 
@@ -2617,6 +2622,22 @@ el.btnDicter.addEventListener('click', async () => {
   }
   Editeur.dicter();
 });
+
+/* --- La poubelle de la barre du haut ---
+ * Une note ouverte : elle part à la corbeille (sans question, « Annuler » la ramène).
+ * Sinon (accueil, note déjà dans la corbeille) : la poubelle ouvre la corbeille. */
+function majBtnCorbeille() {
+  const supprimer = !!(noteActive && !noteActive.dansCorbeille);
+  const libelle = supprimer ? tx('Mettre cette note à la corbeille') : tx('Ouvrir la corbeille');
+  el.btnCorbeille.title = libelle;
+  el.btnCorbeille.setAttribute('aria-label', libelle);
+  el.btnCorbeille.classList.toggle('btn-poubelle-note', supprimer);
+}
+el.btnCorbeille.addEventListener('click', () => {
+  if (noteActive && !noteActive.dansCorbeille) supprimerNoteActive();
+  else choisirVue('corbeille');
+});
+majBtnCorbeille();
 
 /* --- Pièces jointes : le trombone de la barre du haut ---
  * Dans une note : choisir des fichiers les insère au curseur (ou à la fin).
