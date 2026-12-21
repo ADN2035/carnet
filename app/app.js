@@ -101,6 +101,8 @@ const el = {
   dicteeTexte: document.getElementById('dictee-texte'),
   dicteeArreter: document.getElementById('dictee-arreter'),
   fichier: document.getElementById('fichier'),
+  fichierAccueil: document.getElementById('fichier-accueil'),
+  btnJoindre: document.getElementById('btn-joindre'),
   zone: document.getElementById('zone'),
   source: document.getElementById('source'),
   statut: document.getElementById('statut'),
@@ -2079,6 +2081,7 @@ function commandesPalette() {
     Editeur.dicteeIntegree() && (Editeur.modeleVoix() === 'precis'
       ? { cle: 'voix-rapide', libelle: tx('Dictée : modèle rapide (77 Mo)'), icone: 'i-micro', mots: 'voix whisper vitesse leger voice dictation fast' }
       : { cle: 'voix-precis', libelle: tx('Dictée : modèle précis (249 Mo, plus lent)'), icone: 'i-micro', mots: 'voix whisper qualite precision voice dictation accurate' }),
+    { cle: 'joindre', libelle: n ? tx('Joindre une photo ou un fichier…') : tx('Nouvelle note depuis une photo ou un fichier…'), icone: 'i-trombone', mots: 'piece jointe image pdf photo document fichier ajouter attachment file picture' },
     { cle: 'graphe', libelle: tx('Graphe des idées'), icone: 'i-graphe', mots: 'carte liens connexions reseau graph map links' },
     n && { cle: 'graphe-local', libelle: tx('Graphe de cette note'), icone: 'i-graphe' },
     { cle: 'carnets', libelle: tx(volets.carnets ? 'Ranger les carnets' : 'Afficher les carnets'), icone: 'i-carnets', raccourci: '⌘1' },
@@ -2291,6 +2294,7 @@ function executerCommande(cle) {
     case 'nouvelle': return creerNote();
     case 'jour': return noteDuJour();
     case 'revue': return ouvrirRevue();
+    case 'joindre': return el.btnJoindre.click();
     case 'voix-precis':
     case 'voix-rapide': {
       const modele = cle === 'voix-precis' ? 'precis' : 'rapide';
@@ -2612,6 +2616,34 @@ el.btnDicter.addEventListener('click', async () => {
     Editeur.focus();
   }
   Editeur.dicter();
+});
+
+/* --- Pièces jointes : le trombone de la barre du haut ---
+ * Dans une note : choisir des fichiers les insère au curseur (ou à la fin).
+ * Depuis l'accueil : choisir d'abord, puis une note naît, nommée d'après le fichier. */
+el.btnJoindre.addEventListener('mousedown', (e) => e.preventDefault()); // garder le curseur dans la note
+el.btnJoindre.addEventListener('click', () => {
+  if (noteActive && !noteActive.dansCorbeille) Editeur.joindre();
+  else el.fichierAccueil.click();
+});
+el.fichierAccueil.addEventListener('change', async () => {
+  const fichiers = [...el.fichierAccueil.files];
+  el.fichierAccueil.value = '';
+  if (!fichiers.length) return;
+  const premier = fichiers[0];
+  const nom = premier.name.replace(/\.[^.]+$/, '').trim();
+  const maintenant = new Date();
+  const jour = new Intl.DateTimeFormat(Langue.locale, { day: 'numeric', month: 'short' }).format(maintenant);
+  const heure = Langue.code === 'fr'
+    ? `${maintenant.getHours()}h${String(maintenant.getMinutes()).padStart(2, '0')}`
+    : new Intl.DateTimeFormat(Langue.locale, { hour: 'numeric', minute: '2-digit' }).format(maintenant);
+  // Les photos du téléphone ont des noms sans intérêt (IMG_2041, 20261221_104012…).
+  const nomParlant = nom && !/^(img|image|photo|pxl|dsc|screenshot|capture)?[\s_-]*[\d_\s-]+$/i.test(nom);
+  const titre = nomParlant ? nom : (premier.type.startsWith('image/') ? tx('Photo, {0} à {1}', jour, heure) : tx('Pièce jointe, {0} à {1}', jour, heure));
+  const note = await creerNote({ titre, neutre: true, sansFocus: true });
+  if (!note) return;
+  Editeur.focus();
+  await Editeur.joindreFichiers(fichiers);
 });
 
 /* --- La voix d'abord : le grand micro de l'accueil crée une note et on parle --- */

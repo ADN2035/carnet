@@ -23,6 +23,10 @@ On a Mac, in Safari, the microphone starts dictation directly: provisional words
 
 **Tip**: start with one or two precise keywords ("essay project", "Ricci", someone's name). That is what later lets Carnet find the note and connect it.
 
+### Photos, PDFs and other files
+
+Tap the **paperclip** in the top bar, next to the microphone (or ⌘K › "Attach a photo or a file…"). In an open note, the files go where the cursor is, each on its own line. From the home page, choosing a file creates a new note named after it ("Photo, Dec 21 at 10:52 a.m." for a phone photo). On a phone, the paperclip offers the camera, the gallery and your files. You can also paste an image, or drag a file into the note. Images show in the note; a PDF or any other file is a small card that opens with a click.
+
 ### Write fast, without deciding where
 
 On the home page, type straight into "or write…". The first line becomes the title, Enter moves to the text. The note has no notebook: that's on purpose, you'll file it later (or Carnet will suggest where it belongs, see part 2).

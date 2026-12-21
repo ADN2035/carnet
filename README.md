@@ -50,6 +50,7 @@ Most note apps keep your thinking in their database. Carnet keeps it in **files 
 
 - **Capture by voice first.** The microphone is the first thing you see; typing is the alternative, not the other way round.
 - **In English or in French.** The interface follows your browser's language; ⌘K › *Language* switches it.
+- **Photos, PDFs, any file.** The paperclip next to the microphone attaches them to the open note, or starts a new note from them: snap a whiteboard, keep a PDF with its context. Images show in the note; other files are a small card that opens with a tap.
 - **Find anything, even an idea you can only describe.** Full-text search that ignores accents and case, and a ⌘K palette that also searches *by idea*: type *"the idea where I said we should step back from AI to think again"* and it finds the note that shares those rare words, without needing the exact ones. All computed in the browser.
 - **Link ideas like Obsidian.** `[[Wiki links]]`, backlinks, unlinked mentions, embedded notes, and a graph of how your ideas connect.
 - **Let the notebook remember for you.** While you write, the margin quietly suggests an old note that echoes the paragraph you are writing. Nothing is ever linked automatically.
@@ -148,7 +149,7 @@ flowchart LR
 ## Privacy and security
 
 - Your notes are **never** in this repository, never on GitHub Pages, never sent to a service you did not choose. The server listens on `127.0.0.1` only and refuses non-local `Host` headers (DNS rebinding) and non-JSON writes (CSRF).
-- The page has a strict Content Security Policy: only its own files and `api.github.com`. Note content is always inserted with `textContent`, never `innerHTML`; links like `javascript:` stay plain text; attachments are served sandboxed.
+- The page has a strict Content Security Policy: only its own files, `api.github.com`, and `huggingface.co` to download the speech model (data only, never code); `wasm-unsafe-eval` lets Whisper's WebAssembly engine run. Note content is always inserted with `textContent`, never `innerHTML`; links like `javascript:` stay plain text; attachments are served sandboxed.
 - Online, the GitHub key is a **fine-grained token limited to one private repository** (Contents: read and write), stored only in that browser.
 - The notebook **Privé** (and any note that looks like credentials) is never exported to Gemini, not even its titles.
 - Dictation is only offered in Safari, which uses Apple's speech recognition; it is refused in browsers that would send your voice to a third party.

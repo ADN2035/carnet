@@ -23,6 +23,10 @@ Sur le Mac, dans Safari, le micro lance directement la dictée : le texte provis
 
 **Astuce** : dites d'abord un ou deux mots-clés précis (« Projet essai », « Ricci », le nom d'une personne). C'est ce qui permet ensuite à Carnet de retrouver la note et de la relier.
 
+### Photos, PDF et autres fichiers
+
+Touchez le **trombone** de la barre du haut, à côté du micro (ou ⌘K › « Joindre une photo ou un fichier… »). Dans une note ouverte, les fichiers vont à l'endroit du curseur, chacun sur sa ligne. Depuis l'accueil, choisir un fichier crée une note à son nom (« Photo, 21 déc. à 10h52 » pour une photo du téléphone). Sur le téléphone, le trombone propose l'appareil photo, la galerie et vos fichiers. On peut aussi coller une image, ou glisser un fichier dans la note. Les images s'affichent dans la note ; un PDF ou un autre fichier est un petit cadre qui s'ouvre d'un clic.
+
 ### Écrire vite, sans réfléchir où
 
 Sur l'accueil, tapez directement dans « ou écrire… ». La première ligne devient le titre, Entrée passe au texte. La note n'a pas de carnet : c'est voulu, vous la rangerez plus tard (ou Carnet vous proposera où la mettre, voir la partie 2).
