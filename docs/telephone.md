@@ -94,9 +94,14 @@ At the bottom of the notebooks drawer, the sync status says when everything is s
 
 ## Dictating notes while walking
 
-This is what Carnet is built for. On the home page, tap the large **microphone**: a note named after the date and time is created and the keyboard opens. Then tap the **microphone of your keyboard** (Gboard, Samsung Keyboard, the iPhone keyboard) and speak; the text is written into the note and saved as you go. The same keyboard microphone works in any note. If it writes in the wrong language, set the dictation language in the keyboard settings: on Android, *Settings › General management › Keyboard › Voice input* (the exact path depends on the phone), on iPhone *Settings › General › Keyboard › Dictation Languages*.
+This is what Carnet is built for. On the home page, tap the **microphone**: a note named after the date and time is created, and you speak. The text arrives sentence by sentence, each time you pause, and is saved as you go. The 🎤 button at the top does the same in any note.
 
-The 🎤 button of the app itself is only offered in Safari on the Mac, which uses Apple's on-device speech recognition.
+- **The first time**, Carnet asks before downloading its speech model (Whisper, 77 MB, from Hugging Face), and the browser asks for the microphone. Do it on Wi-Fi. Afterwards it works offline.
+- **Your voice never leaves the phone**: Whisper runs in the page itself. Only the model was downloaded.
+- **More accuracy**: ⌘K (or the search pill) › *Dictation: accurate model* (249 MB). It makes fewer mistakes on names and technical words, but is slower on a phone.
+- **On a Mac in Safari**, Carnet uses Apple's dictation instead, which writes live as you speak.
+
+You can still use your keyboard's own microphone if you prefer.
 
 ## If something goes wrong
 

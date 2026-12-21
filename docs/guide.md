@@ -15,9 +15,9 @@ Setup is covered elsewhere: [computer](installation.md), [phone](telephone.md), 
 ### Dictate while walking (the main gesture)
 
 1. On your phone, open Carnet from the home screen (see [the phone guide](telephone.md) to add it there).
-2. Tap the **violet microphone**. A dated note is created, for example "Voice note, Dec 20 at 8:12 a.m.", and the keyboard opens.
-3. Tap the **keyboard's microphone** (Gboard, Samsung Keyboard or the iPhone keyboard), then speak. Set the keyboard's dictation language to yours if it isn't already.
-4. Put the phone away. The note is saved within seconds, and sent as soon as the network is back.
+2. Tap the **violet microphone**. A dated note is created, for example "Voice note, Dec 20 at 8:12 a.m.".
+3. Speak. At each pause, the sentence is written into the note: Whisper transcribes it on the phone, and your voice never leaves it. The first time, Carnet asks before downloading its model (77 MB, best on Wi-Fi); ⌘K › "Dictation: accurate model" offers a more precise one (249 MB), slower.
+4. Tap the microphone again to finish. The note is saved, and sent as soon as the network is back.
 
 On a Mac, in Safari, the microphone starts dictation directly: provisional words appear in grey pencil, then turn to ink once recognised. In French, spoken punctuation words are understood ("virgule", "point", "à la ligne"). Escape or 🎤 to stop.
 

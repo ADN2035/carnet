@@ -12,7 +12,7 @@ Bienvenue. Voici l'essentiel, en une page. Le guide complet est sur GitHub : htt
 
 ## Capturer
 
-- **Le micro violet** de l'accueil crée une note datée. Sur le téléphone, touchez ensuite le micro du clavier et parlez.
+- **Le micro violet** de l'accueil crée une note datée : parlez, la phrase s'écrit à chaque pause. Whisper transcrit sur l'appareil, la voix n'en sort pas.
 - **« ou écrire… »** : tapez, la première ligne devient le titre.
 - **⌘⇧J** : la note du jour, dans le Journal.
 

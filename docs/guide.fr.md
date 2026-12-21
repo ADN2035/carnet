@@ -15,9 +15,9 @@ L'installation est décrite ailleurs : [ordinateur](installation.md), [télépho
 ### Dicter en marchant (le geste principal)
 
 1. Sur le téléphone, ouvrez Carnet depuis l'écran d'accueil (voir [le guide du téléphone](telephone.md) pour l'y ajouter).
-2. Touchez le **micro violet**. Une note datée se crée, par exemple « Note vocale, 20 déc. à 8h12 », et le clavier s'ouvre.
-3. Touchez le **micro du clavier** (Gboard, clavier Samsung ou clavier de l'iPhone), puis parlez. Réglez la langue de dictée du clavier sur le français si elle ne l'est pas.
-4. Rangez le téléphone. La note est enregistrée en quelques secondes, et envoyée dès que le réseau revient.
+2. Touchez le **micro violet**. Une note datée se crée, par exemple « Note vocale, 20 déc. à 8h12 ».
+3. Parlez. À chaque pause, la phrase s'écrit dans la note : Whisper la transcrit sur le téléphone, votre voix ne le quitte pas. La première fois, Carnet demande l'accord pour télécharger son modèle (77 Mo, à faire en Wi-Fi) ; ⌘K › « Dictée : modèle précis » en propose un plus juste (249 Mo), plus lent.
+4. Touchez de nouveau le micro pour finir. La note est enregistrée, et envoyée dès que le réseau revient.
 
 Sur le Mac, dans Safari, le micro lance directement la dictée : le texte provisoire s'écrit en gris, au crayon, puis passe à l'encre une fois reconnu. Dites « virgule », « point », « point d'interrogation », « à la ligne » pour la ponctuation. Échap ou 🎤 pour finir.
 

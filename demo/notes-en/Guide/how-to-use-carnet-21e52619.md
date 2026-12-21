@@ -12,7 +12,7 @@ Welcome. Here is the essential, on one page. The full guide is on GitHub: https:
 
 ## Capture
 
-- **The violet microphone** on the home page creates a dated note. On a phone, then tap the keyboard's microphone and speak.
+- **The violet microphone** on the home page creates a dated note: speak, and each sentence is written at the next pause. Whisper transcribes on the device; your voice never leaves it.
 - **"or write…"**: type, the first line becomes the title.
 - **⌘⇧J**: the daily note, in the Journal.
 

@@ -24,6 +24,8 @@ from urllib.parse import parse_qs, unquote, urlparse
 import stockage
 
 mimetypes.add_type("application/manifest+json", ".webmanifest")
+mimetypes.add_type("application/wasm", ".wasm")
+mimetypes.add_type("text/javascript", ".mjs")
 
 RACINE_APP = Path(__file__).resolve().parent / "app"
 FICHIERS_STATIQUES = {
@@ -32,7 +34,11 @@ FICHIERS_STATIQUES = {
     "/icone.png": "icone.png", "/manifest.webmanifest": "manifest.webmanifest",
     "/depot-github.js": "depot-github.js", "/liens.js": "liens.js", "/graphe.js": "graphe.js",
     "/demo.json": "demo.json", "/demo-en.json": "demo-en.json", "/langue.js": "langue.js",
+    "/voix.js": "voix.js",
 }
+# Built-in dictation (Whisper): the library and its runtime, kept in app/vendor/.
+FICHIERS_VOIX = ("transformers.js", "ort-wasm-simd-threaded.asyncify.mjs", "ort-wasm-simd-threaded.asyncify.wasm")
+FICHIERS_STATIQUES.update({f"/vendor/{nom}": f"vendor/{nom}" for nom in FICHIERS_VOIX})
 HOTES_AUTORISES = {"localhost", "127.0.0.1", "[::1]"}
 LONGUEUR_EXTRAIT = 160
 MAX_RESULTATS = 1000

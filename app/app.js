@@ -2076,6 +2076,9 @@ function commandesPalette() {
     { cle: 'jour', libelle: tx('Note du jour'), icone: 'i-soleil', raccourci: '⌘⇧J', mots: 'journal aujourd hui date daily today' },
     { cle: 'revue', libelle: tx('Revue de la semaine'), icone: 'i-soleil', mots: 'recapitulatif resume bilan semaine dernieres notes weekly review recap summary week' },
     { cle: 'modele', libelle: tx('Nouvelle note depuis un modèle…'), icone: 'i-plume', mots: 'template' },
+    Editeur.dicteeIntegree() && (Editeur.modeleVoix() === 'precis'
+      ? { cle: 'voix-rapide', libelle: tx('Dictée : modèle rapide (77 Mo)'), icone: 'i-micro', mots: 'voix whisper vitesse leger voice dictation fast' }
+      : { cle: 'voix-precis', libelle: tx('Dictée : modèle précis (249 Mo, plus lent)'), icone: 'i-micro', mots: 'voix whisper qualite precision voice dictation accurate' }),
     { cle: 'graphe', libelle: tx('Graphe des idées'), icone: 'i-graphe', mots: 'carte liens connexions reseau graph map links' },
     n && { cle: 'graphe-local', libelle: tx('Graphe de cette note'), icone: 'i-graphe' },
     { cle: 'carnets', libelle: tx(volets.carnets ? 'Ranger les carnets' : 'Afficher les carnets'), icone: 'i-carnets', raccourci: '⌘1' },
@@ -2288,6 +2291,15 @@ function executerCommande(cle) {
     case 'nouvelle': return creerNote();
     case 'jour': return noteDuJour();
     case 'revue': return ouvrirRevue();
+    case 'voix-precis':
+    case 'voix-rapide': {
+      const modele = cle === 'voix-precis' ? 'precis' : 'rapide';
+      Editeur.choisirModeleVoix(modele);
+      afficherAlerte(modele === 'precis'
+        ? tx('La dictée utilisera le modèle précis : plus juste, plus lent. Il se télécharge (249 Mo) à la prochaine dictée.')
+        : tx('La dictée utilisera le modèle rapide.'), 'info');
+      return;
+    }
     case 'modele': return choisirModele();
     case 'graphe': return ouvrirGraphe();
     case 'graphe-local': return noteActive && ouvrirGraphe(noteActive.id);
@@ -2513,6 +2525,15 @@ Editeur.initialiser(
     prefixe: () => (el.carnet.value ? '../' : ''),
     televerser,
     alerte: afficherAlerte,
+    accordModele: (taille) => new Promise((resoudre) => {
+      let repondu = false;
+      const repondre = (oui) => { if (!repondu) { repondu = true; resoudre(oui); } };
+      afficherProposition(tx('La dictée télécharge son modèle ({0}), une seule fois. Votre voix restera sur cet appareil.', taille), [
+        { libelle: tx('Télécharger'), faire: () => repondre(true) },
+        { libelle: tx('Plus tard'), faire: () => repondre(false) },
+      ], 20000);
+      setTimeout(() => repondre(false), 20500);
+    }),
     demanderLien: () => saisir({ titre: tx('Insérer un lien'), libelle: tx('Adresse du lien'), valeur: 'https://', bouton: tx('Insérer') }),
     titres: titresPourLien,
     ouvrirLien,

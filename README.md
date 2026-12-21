@@ -41,7 +41,7 @@ You don't have to use your ideas today. Carnet keeps them until the day you need
 | The home page is a greeting and one microphone: **« Parlez, j'écris. »** One tap creates a dated note and starts dictation. Walking, driving, cooking: the idea is caught before it fades. | The words land in a Markdown file, in your notebook. While you speak or type, the margin whispers the older notes that echo this one, and `[[links]]`, backlinks and the graph connect it to the rest of your thinking. | The notes are the database. Claude reads them through a local, read-only MCP server; Gemini and NotebookLM through an automatic copy in Google Drive. Ask *"what did I say about this last week?"* and the answer cites your own notes. |
 
 **How the voice works, and why it stays private.**
-- **On the phone** (Android or iPhone), the microphone opens the note and the keyboard: you tap the keyboard's own dictation key (Gboard, Samsung Keyboard, the iPhone keyboard) and speak. A web page cannot switch the keyboard microphone on by itself, and Carnet does not stream your voice to a third-party speech service.
+- **On the phone and in Chrome**, dictation is built in: Carnet runs **Whisper on your device**, in the page itself. You speak, and the text arrives sentence by sentence at each pause. The model is downloaded once (77 MB, or a more accurate 249 MB one), then everything works offline; your voice never leaves the device. No keyboard trick, no app to install.
 - **On the Mac, in Safari**, dictation is built in: provisional words appear in grey pencil at the caret, then turn to ink once recognised. It uses Apple's speech recognition; in browsers that would send your voice to a third party, the in-app dictation is not offered.
 
 ## Why
@@ -202,7 +202,7 @@ Carnet is one of the proofs of concept I build to explore how personal knowledge
 
 Et à force de s'en servir, le carnet accumule votre contexte : votre vocabulaire, vos obsessions, vos projets en cours, vos idées d'avant. Une IA donne des réponses banales parce qu'elle ne vous connaît pas. Reliée à Carnet, elle lit la base que vous avez construite vous-même : plus vous l'utilisez, plus ses réponses se rapprochent de votre pensée, et plus elle propose **le genre d'idées que vous auriez eues**, parce qu'elle s'inspire des vôtres.
 
-- **La voix d'abord** : l'accueil, c'est une salutation et un micro, « Parlez, j'écris. ». Sur le téléphone, un toucher crée une note datée et ouvre le clavier : vous touchez le micro du clavier et parlez en marchant. Sur le Mac, dans Safari, la dictée est intégrée (le texte provisoire s'écrit au crayon, puis à l'encre). Votre voix n'est jamais envoyée à un service de reconnaissance tiers par l'app.
+- **La voix d'abord** : l'accueil, c'est une salutation et un micro, « Parlez, j'écris. ». Un toucher crée une note datée et vous parlez en marchant. La dictée est intégrée : Whisper tourne sur votre téléphone, dans la page, et le texte arrive phrase par phrase. Le modèle se télécharge une fois, puis tout marche sans réseau. Votre voix ne quitte jamais l'appareil.
 
 - **Vos notes sont des fichiers Markdown** sur votre ordinateur (un dossier par carnet). Pas de compte, pas de cloud imposé, rien à installer à part Python.
 - **Tout se retrouve, même une idée qu'on ne sait que décrire** : recherche plein texte sans tenir compte des accents, et palette ⌘K qui cherche aussi *par idée* (« l'idée où je disais que… »), sans avoir besoin des mots exacts.
