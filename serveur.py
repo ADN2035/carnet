@@ -32,7 +32,7 @@ RACINE_APP = Path(__file__).resolve().parent / "app"
 FICHIERS_STATIQUES = {
     "/": "index.html", "/index.html": "index.html", "/style.css": "style.css",
     "/app.js": "app.js", "/markdown.js": "markdown.js", "/editeur.js": "editeur.js",
-    "/icone.png": "icone.png", "/manifest.webmanifest": "manifest.webmanifest",
+    "/icone.png": "icone.png", "/icone-192.png": "icone-192.png", "/manifest.webmanifest": "manifest.webmanifest",
     "/depot-github.js": "depot-github.js", "/liens.js": "liens.js", "/graphe.js": "graphe.js",
     "/demo.json": "demo.json", "/demo-en.json": "demo-en.json", "/langue.js": "langue.js",
     "/voix.js": "voix.js", "/atelier.js": "atelier.js",
