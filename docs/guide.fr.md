@@ -74,6 +74,11 @@ Quand une note neuve ne prolonge aucune note plus ancienne et qu'elle parle clai
 
 Toute note née du micro, de l'accueil ou d'un partage est une **graine**. Dans ⓘ, « Stade » la fait passer à « Pousse », puis à « Projet » (ou à aucun stade). L'accueil propose « À faire mûrir (N) » ; ⌘K liste « Graines à faire mûrir », « Idées qui poussent » et « Projets ». Une fois par semaine, ouvrez les graines : supprimez, reliez, ou laissez-en une pousser.
 
+Carnet remarque aussi deux choses, en haut de la marge, sans rien changer tout seul :
+
+- **« ∴ c'est la quatrième fois que vous revenez à cette idée »** : la note ressemble à d'autres, écrites à des semaines d'écart. « les voir » les montre dans l'ordre. Une idée qui revient sans qu'on la cherche, c'est souvent celle qui compte.
+- **« ∴ cette idée tient debout »** : une graine ou une pousse assez longue, reliée, reprise ou revenue plusieurs fois. Les raisons sont écrites ; « En faire un projet » change son stade, « pas encore » ne le propose plus.
+
 ### Carnets, piles et tags
 
 - **Carnets** (☰ ou **⌘1**) : un carnet est un dossier. Créez-en avec +, renommez ou supprimez avec ⋯. Pour ranger une note, glissez-la depuis la liste sur un carnet, ou choisissez son carnet dans **ⓘ**.

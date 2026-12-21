@@ -74,6 +74,11 @@ When a new note finds no older note it continues, and it clearly talks about two
 
 Every note born from the microphone, the home page or a share is a **seed**. In ⓘ, *Stage* lets you mark it *Growing*, then *Project* (or no stage at all). The home page shows *Seeds to grow (N)*; ⌘K lists *Seeds to grow*, *Growing ideas* and *Projects*. Once a week, open the seeds: delete, link, or let one grow.
 
+Carnet also notices two things, at the top of the margin, without changing anything on its own:
+
+- **“∴ this is the fourth time you come back to this idea”**: the note resembles others written weeks apart. *see them* lists them in order. An idea that keeps coming back unasked is often the one that matters.
+- **“∴ this idea stands on its own”**: a seed or growing idea long enough, linked, reworked or returned to several times. Its reasons are written out; *Make it a project* changes its stage, *not yet* stops suggesting it.
+
 ### Notebooks, stacks and tags
 
 - **Notebooks** (☰ or **⌘1**): a notebook is a folder. Create one with +, rename or delete it with ⋯. To file a note, drag it from the list onto a notebook, or choose its notebook in **ⓘ**.
