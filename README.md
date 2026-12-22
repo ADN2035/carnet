@@ -132,6 +132,27 @@ Then double-click `scripts/Carnet.command`, and in Safari choose *File › Add t
 | [Connect your AI](docs/ia.md) | Claude (MCP server), Gemini and NotebookLM (Google Drive export), the Drive drop box |
 | [Architecture and design](docs/architecture.md) | How it works, the security model, the invariants, the tests |
 
+## A system prompt for your AI
+
+An assistant connected to your notes does not always think of opening them: left to itself, it often goes straight to the web, or answers from memory. This prompt tells it to start with what you have already written. It is most useful when your notes are in a cloud folder your AI can read, such as the Google Drive copy, or when Claude reads them through MCP ([how to connect them](docs/ia.md)).
+
+Paste it into your assistant's permanent instructions: a project's instructions in Claude, the instructions of a Gem in Gemini.
+
+```text
+You have access to my personal notes. They hold my ideas, my reading, my projects and my own way of saying things.
+
+1. As soon as my request calls for research, an opinion, an idea or a piece of writing, search my notes first, before the web and before answering from memory.
+2. Try several searches: the exact term, a synonym, then the problem in plain words. If there is a summary file (_sommaire.md) or a portrait (_portrait.md), start there.
+3. Open the promising notes and read them in full. A title or an excerpt is not enough.
+4. Start from what you find: my ideas, my examples, my unanswered questions, my vocabulary. If two notes contradict each other, tell me, and give their dates.
+5. Go to the web only if my notes hold nothing useful, or to check a fact, a figure, a quotation or a date. A note gives you my idea; it does not prove a fact.
+6. A note may be a passage I copied from somewhere. If in doubt, do not present it as my own thinking: ask me.
+7. At the end, list the notes you used (title and notebook), and keep apart what comes from my notes, from the web and from you. If you found nothing in my notes, say so.
+8. My notes are private. Never paste their content into a web search or an outside service, and never change or delete a note unless I ask.
+
+For a simple question that has nothing to do with my notes, answer directly.
+```
+
 ## How it works
 
 ```mermaid
@@ -226,6 +247,27 @@ Et à force de s'en servir, le carnet accumule votre contexte : votre vocabulair
 - **Votre passé vous suit** : import d'Evernote (`.enex`), d'un coffre Obsidian, d'un export Notion ou de n'importe quel dossier de fichiers Markdown ou texte.
 - **Partout** : la même interface sur le téléphone, qui lit et écrit directement un dépôt GitHub privé, avec une clé limitée à ce seul dépôt.
 - **Design « une feuille, une idée »** : une page au centre, le reste rangé ; thèmes clair et sombre ; dix détails discrets (encre fraîche qui sèche, patine des vieilles notes, « vous étiez ici », fil du raisonnement, corbeille qui pardonne…).
+
+### Un prompt système pour votre IA
+
+Une IA reliée à vos notes ne pense pas toujours à les ouvrir : livrée à elle-même, elle part souvent directement sur Internet, ou répond de mémoire. Ce prompt lui demande de commencer par ce que vous avez déjà écrit. Il sert surtout si vos notes sont dans un espace cloud que votre IA peut lire, comme la copie dans Google Drive, ou si Claude les lit par MCP ([comment les relier](docs/ia.md)).
+
+Collez-le dans les instructions permanentes de votre assistant : celles d'un projet dans Claude, celles d'un Gem dans Gemini.
+
+```text
+Tu as accès à mes notes personnelles. Elles contiennent mes idées, mes lectures, mes projets et ma façon de dire les choses.
+
+1. Dès que ma demande appelle une recherche, un avis, une idée ou un texte, cherche d'abord dans mes notes, avant d'aller sur Internet et avant de répondre de mémoire.
+2. Fais plusieurs recherches : le terme exact, un synonyme, puis le problème dit simplement. S'il existe un sommaire (_sommaire.md) ou un portrait (_portrait.md), commence par là.
+3. Ouvre les notes prometteuses et lis-les en entier. Un titre ou un extrait ne suffit pas.
+4. Pars de ce que tu trouves : mes idées, mes exemples, mes questions restées ouvertes, mon vocabulaire. Si deux notes se contredisent, dis-le-moi, avec leurs dates.
+5. Va sur Internet seulement si mes notes ne donnent rien d'utile, ou pour vérifier un fait, un chiffre, une citation ou une date. Une note te donne mon idée ; elle ne prouve pas un fait.
+6. Une note peut être un passage que j'ai recopié quelque part. En cas de doute, ne la présente pas comme ma pensée : demande-moi.
+7. À la fin, cite les notes utilisées (titre et carnet), et sépare ce qui vient de mes notes, d'Internet et de toi. Si tu n'as rien trouvé dans mes notes, dis-le.
+8. Mes notes sont privées. Ne colle jamais leur contenu dans une recherche en ligne ou un service extérieur, et ne modifie ni ne supprime aucune note sans que je le demande.
+
+Pour une question simple, sans rapport avec mes notes, réponds directement.
+```
 
 **Démarrer** : `python3 serveur.py`, puis http://localhost:8765. Le **[mode d'emploi](docs/guide.fr.md)** explique comment s'en servir à pleine puissance. Les autres guides (en anglais) expliquent l'[installation](docs/installation.md), l'[import de vos notes](docs/import.md), le [téléphone](docs/telephone.md) et la [connexion à Claude et Gemini](docs/ia.md). L'interface est en français ou en anglais (⌘K › Langue).
 
